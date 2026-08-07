@@ -1,1831 +1,710 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
-    <title>Network Configuration</title>
+    <title>Assistant Core - Cấu hình Wi-Fi</title>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="referrer no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
     <style type="text/css">
-        /* ========== Design Tokens ========== */
         :root {
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --accent-soft: rgba(37, 99, 235, 0.10);
-            --bg-grad-1: #eef2ff;
-            --bg-grad-2: #e0f2fe;
-            --surface: #ffffff;
-            --surface-muted: #f5f7fb;
-            --border: #e2e8f0;
-            --border-strong: #cbd5e1;
-            --text: #0f172a;
+            --primary: #1B84FE;
+            --primary-hover: #1e40af;
+            --bg-gradient: linear-gradient(135deg, #1e40af 0%, #1B84FE 100%);
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #0f172a;
             --text-muted: #64748b;
-            --danger: #dc2626;
-            --success: #16a34a;
-            --radius: 14px;
-            --radius-sm: 10px;
-            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --accent: #60a5fa;
-                --accent-hover: #93c5fd;
-                --accent-soft: rgba(96, 165, 250, 0.16);
-                --bg-grad-1: #0b1220;
-                --bg-grad-2: #111827;
-                --surface: #1e293b;
-                --surface-muted: #18233a;
-                --border: #334155;
-                --border-strong: #475569;
-                --text: #e2e8f0;
-                --text-muted: #94a3b8;
-                --danger: #f87171;
-                --success: #4ade80;
-                --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
-            }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* ========== Base Styles ========== */
-        * { box-sizing: border-box; }
-        html, body { height: 100%; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             margin: 0;
-            padding: 12px 16px 32px;
-            color: var(--text);
-            background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-            min-height: 100%;
-        }
-
-        .page {
-            max-width: 460px;
-            margin: 0 auto;
-        }
-
-        /* ========== Header ========== */
-        .app-header {
+            padding: 0;
+            min-height: 100vh;
+            background: var(--bg-gradient);
             display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 0 4px 10px;
-        }
-        .app-header .logo {
-            width: 32px;
-            height: 32px;
-            flex: none;
-            display: flex;
-            align-items: center;
             justify-content: center;
-            border-radius: 9px;
-            background: var(--accent);
-            color: #fff;
-            box-shadow: var(--shadow);
-        }
-        .app-header .logo svg { width: 19px; height: 19px; }
-
-        /* ========== Card ========== */
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
+            align-items: center;
+            color: var(--text-main);
         }
 
-        h3 {
-            font-size: 14px;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
+        .container {
+            width: 92%;
+            max-width: 420px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 20px 20px;
+            box-shadow: var(--card-shadow);
+            margin: 12px 0;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .logo-container {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .logo-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: #023166;
+            letter-spacing: -0.8px;
+        }
+
+        .language-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        .language-switch select {
+            background: rgba(0, 0, 0, 0.06);
+            border: none;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--text-muted);
-            margin: 0 0 12px;
+            outline: none;
+            cursor: pointer;
         }
 
-        /* ========== Form Elements ========== */
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 3px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 11px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-muted);
+        }
+        
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         label {
             display: block;
+            font-size: 12px;
+            font-weight: 700;
             margin-bottom: 6px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-muted);
+            color: #475569;
+            padding-left: 4px;
         }
+
         input[type="text"],
         input[type="password"],
         select {
             width: 100%;
-            padding: 11px 12px;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 12px 16px;
             font-size: 15px;
-            color: var(--text);
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
+            transition: all 0.2s;
             outline: none;
-            transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-            -webkit-appearance: none;
-            appearance: none;
+            margin-bottom: 12px;
+            color: var(--text-main);
         }
-        input[type="text"]:focus,
-        input[type="password"]:focus,
-        select:focus {
-            border-color: var(--accent);
-            background: var(--surface);
-            box-shadow: 0 0 0 3px var(--accent-soft);
-        }
-        select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            padding-right: 36px;
-            cursor: pointer;
-        }
-        form p { margin: 0 0 16px; }
 
-        input[type="submit"] {
+        input:focus, select:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(27, 132, 254, 0.1);
+        }
+
+        .btn-submit {
             width: 100%;
-            background: var(--accent);
-            color: #fff;
+            background: var(--bg-gradient);
+            color: white;
             border: none;
-            border-radius: var(--radius-sm);
-            padding: 13px;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 10px 15px -3px rgba(27, 132, 254, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(2px);
+            box-shadow: 0 5px 10px -3px rgba(27, 132, 254, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #ap_list {
+            margin-top: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            border-radius: 16px;
+            padding-right: 4px;
+        }
+
+        .ap-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .ap-item:hover {
+            background: white;
+            border-color: var(--primary);
+            transform: translateX(4px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .ap-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ap-ssid {
+            font-weight: 700;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .ap-signal {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .scanning {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
             font-size: 15px;
             font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.05s;
-        }
-        input[type="submit"]:hover { background: var(--accent-hover); }
-        input[type="submit"]:active { transform: translateY(1px); }
-        input[type="submit"]:disabled {
-            background: var(--border-strong);
-            cursor: not-allowed;
         }
 
-        .error {
-            color: var(--danger);
-            font-size: 13px;
-            text-align: center;
-            margin: 0 0 12px;
-        }
-        .error:empty {
-            display: none;
-        }
-
-        /* ========== Language Switcher ========== */
-        .language-switch {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-left: auto;
-        }
-        .language-switch svg {
-            width: 18px;
-            height: 18px;
-            color: var(--text-muted);
-            flex: none;
-        }
-        .language-switch select {
-            width: auto;
-            padding: 7px 30px 7px 10px;
-            font-size: 13px;
-            background-position: right 8px center;
-        }
-
-        /* ========== Tab Styles ========== */
-        .tabs {
-            display: flex;
-            gap: 6px;
-            padding: 6px;
-            margin: 0;
-            background: var(--surface-muted);
-            border-bottom: 1px solid var(--border);
-        }
-        .tab {
-            flex: 1;
-            padding: 10px 14px;
-            cursor: pointer;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-muted);
-            border: none;
-            border-radius: 9px;
-            background: transparent;
-            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-        }
-        .tab:hover { color: var(--text); }
-        .tab.active {
-            background: var(--surface);
-            color: var(--accent);
-            box-shadow: var(--shadow);
-        }
-        .tab-content {
-            display: none;
-            padding: 20px;
-            background: var(--surface);
-        }
-        .tab-content.active {
-            display: block;
-        }
-        #saved_list_container { margin-bottom: 24px; }
-
-        /* ========== Saved Wi-Fi List ========== */
-        #saved_list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        #saved_list li {
+        .saved-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 5px 12px;
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            font-size: 13px;
+            padding: 10px 16px;
+            background: rgba(27, 132, 254, 0.08);
+            border-radius: 14px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(27, 132, 254, 0.15);
         }
-        #saved_list li > span:first-child {
-            font-weight: 500;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        #saved_list li button {
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            font-size: 14px;
-            line-height: 1;
-            padding: 5px;
-            border-radius: 8px;
-            transition: background 0.15s;
-        }
-        #saved_list li button:hover { background: var(--accent-soft); }
-        #saved_list li button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* ========== AP List Styles ========== */
-        #ap_list {
-            margin: 16px 0 0;
-            padding: 16px 0 0;
-            border-top: 1px solid var(--border);
+        .saved-ssid {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--primary);
         }
-        #ap_list > p:first-child {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin: 0 0 4px;
-        }
-        #ap_list .scanning {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-style: normal;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-        #ap_list .scanning::before {
-            content: "";
-            width: 14px;
-            height: 14px;
-            border: 2px solid var(--border-strong);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        #ap_list a {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 6px;
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            border-radius: 10px;
             padding: 7px 12px;
-            color: var(--text);
-            text-decoration: none;
-            font-size: 13px;
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            transition: border-color 0.15s, background 0.15s;
-        }
-        #ap_list a:hover {
-            border-color: var(--accent);
-            background: var(--accent-soft);
-            text-decoration: none;
-        }
-
-        /* ========== Advanced rows ========== */
-        #ota_url_row { margin-bottom: 16px; }
-        .field-inline {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .field-inline label { margin: 0; }
-        .field-inline select { width: auto; min-width: 120px; margin-left: auto; }
-
-        .switch-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            margin-bottom: 16px;
-        }
-        .switch-row label {
-            margin: 0;
-            color: var(--text);
-            font-weight: 500;
-            flex: 1;
-        }
-        input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            flex: none;
+            transition: all 0.2s;
         }
 
-        .icon-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            flex: none;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            background: var(--surface-muted);
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        .btn-delete:hover {
+            background: #fecaca;
         }
-        .icon-btn:hover {
-            color: var(--danger);
-            border-color: var(--danger);
-        }
-        .icon-btn svg { width: 18px; height: 18px; }
 
-        /* ========== Toast Message Styles ========== */
         .toast {
             position: fixed;
-            bottom: 28px;
+            bottom: 40px;
             left: 50%;
-            transform: translateX(-50%) translateY(12px);
-            background: rgba(15, 23, 42, 0.92);
-            color: #fff;
-            padding: 13px 22px;
-            border-radius: 12px;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 16px 32px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 700;
             z-index: 1000;
             opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-            font-size: 14px;
-            box-shadow: var(--shadow);
-            max-width: 90vw;
-            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
         }
         .toast.show {
             opacity: 1;
-            transform: translateX(-50%) translateY(0);
+            transform: translateX(-50%) translateY(-10px);
         }
 
-        /* ========== Loading Spinner Styles ========== */
         .loading-overlay {
             display: none;
             position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(2px);
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
             z-index: 2000;
             justify-content: center;
             align-items: center;
+            flex-direction: column;
+            color: white;
         }
         .loading-overlay.show { display: flex; }
-        .loading-spinner {
-            width: 56px;
-            height: 56px;
-            border: 5px solid rgba(255, 255, 255, 0.25);
-            border-top-color: #ffffff;
+
+        .spinner {
+            width: 64px;
+            height: 64px;
+            border: 6px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
             border-radius: 50%;
-            animation: spin 1s linear infinite;
+            animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin-bottom: 28px;
         }
-        .loading-content {
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .advanced-row {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 18px;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
         }
-        .loading-text {
-            color: #fff;
-            font-size: 16px;
-            font-weight: 600;
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
         }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+
+        .btn-toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(calc(-50% - 6px));
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .btn-toggle-password:hover {
+            color: var(--primary);
+        }
+
+        .btn-toggle-password svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .advanced-row label {
+            margin-bottom: 0;
+            color: var(--text-main);
+        }
+
+        .advanced-row input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--primary);
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
-    <!-- Toast notification -->
     <div class="toast" id="toast"></div>
     
-    <!-- Loading overlay -->
     <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-content">
-            <div class="loading-spinner"></div>
-            <div class="loading-text" data-lang="connecting">Connecting...</div>
-        </div>
+        <div class="spinner"></div>
+        <div class="loading-text" data-lang="connecting">Đang kết nối...</div>
     </div>
-
-    <div class="page">
-    <!-- Header -->
-    <header class="app-header">
-        <span class="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
-                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
-                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
-                <line x1="12" y1="20" x2="12.01" y2="20"/>
-            </svg>
-        </span>
-        <!-- Language switcher -->
+    
+    <div class="container">
         <div class="language-switch">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="2" y1="12" x2="22" y2="12"/>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
             <select id="language" onchange="changeLanguage()">
-            <option value="ar-SA">العربية</option>
-            <option value="bg-BG">Български</option>
-            <option value="ca-ES">Català</option>
-            <option value="cs-CZ">Čeština</option>
-            <option value="da-DK">Dansk</option>
-            <option value="de-DE">Deutsch</option>
-            <option value="el-GR">Ελληνικά</option>
-            <option value="en-US">English</option>
-            <option value="es-ES">Español</option>
-            <option value="fa-IR">فارسی</option>
-            <option value="fi-FI">Suomi</option>
-            <option value="fil-PH">Filipino</option>
-            <option value="fr-FR">Français</option>
-            <option value="he-IL">עברית</option>
-            <option value="hi-IN">हिन्दी</option>
-            <option value="hr-HR">Hrvatski</option>
-            <option value="hu-HU">Magyar</option>
-            <option value="id-ID">Bahasa Indonesia</option>
-            <option value="it-IT">Italiano</option>
-            <option value="ja-JP">日本語</option>
-            <option value="ko-KR">한국어</option>
-            <option value="ms-MY">Bahasa Melayu</option>
-            <option value="nb-NO">Norsk</option>
-            <option value="nl-NL">Nederlands</option>
-            <option value="pl-PL">Polski</option>
-            <option value="pt-PT">Português</option>
-            <option value="ro-RO">Română</option>
-            <option value="ru-RU">Русский</option>
-            <option value="sk-SK">Slovenčina</option>
-            <option value="sl-SI">Slovenščina</option>
-            <option value="sr-RS">Српски</option>
-            <option value="sv-SE">Svenska</option>
-            <option value="th-TH">ไทย</option>
-            <option value="tr-TR">Türkçe</option>
-            <option value="uk-UA">Українська</option>
-            <option value="vi-VN">Tiếng Việt</option>
-            <option value="zh-CN">简体中文</option>
-            <option value="zh-TW">繁體中文</option>
+                <option value="vi-VN">Tiếng Việt</option>
+                <option value="en-US">English</option>
+                <option value="zh-CN">简体中文</option>
             </select>
         </div>
-    </header>
 
-    <div class="card">
-    <!-- Tabs -->
-    <div class="tabs">
-        <div class="tab active" onclick="switchTab('wifi')" data-lang="wifi_tab">Wi-Fi Config</div>
-        <div class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">Advanced</div>
-    </div>
-
-    <!-- Wi-Fi Configuration Tab -->
-    <div id="wifi-tab" class="tab-content active">
-        <!-- Saved Wi-Fi List -->
-        <div class="section" id="saved_list_container" style="display: none;">
-            <h3 data-lang="saved_wifi">Saved Wi-Fi</h3>
-            <ul id="saved_list">
-                <li><span>SSID</span></li>
-            </ul>
+        <div class="header">
+            <div class="logo-container">
+                <svg class="logo-svg" viewBox="0 0 333 333" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0 C5.12631773 2.73328003 8.80460543 6.83415486 10.89013672 12.22094727 C12.34587107 17.71580018 12.01104432 23.39107597 11.9609375 29.03125 C11.95892334 30.10540161 11.95690918 31.17955322 11.95483398 32.28625488 C11.94441779 36.27551582 11.91649539 40.2647156 11.890625 44.25390625 C11.849375 53.18453125 11.808125 62.11515625 11.765625 71.31640625 C39.815625 71.31640625 67.865625 71.31640625 96.765625 71.31640625 C96.56809727 52.25940685 96.56809727 52.25940685 96.31518555 33.203125 C96.30057425 30.80339675 96.2878351 28.40365605 96.27734375 26.00390625 C96.25176392 24.77091797 96.22618408 23.53792969 96.1998291 22.26757812 C96.19616542 15.01056675 96.78310905 9.82632438 101.765625 4.31640625 C106.41497443 -0.01189621 110.40803758 -1.05021052 116.765625 -1.30859375 C122.92039743 -1.06477514 127.35768833 -0.12483976 131.765625 4.31640625 C135.74874615 9.54936306 136.89366143 14.46823103 136.87915039 20.91113281 C136.87907486 22.0319928 136.87899933 23.15285278 136.87892151 24.30767822 C136.87376022 25.51196472 136.86859894 26.71625122 136.86328125 27.95703125 C136.86115883 29.81300934 136.86115883 29.81300934 136.85899353 31.70648193 C136.8543461 34.98785566 136.84536847 38.26917998 136.83428955 41.55053711 C136.8240402 44.90217636 136.81957359 48.25381773 136.81445312 51.60546875 C136.80342525 58.17580056 136.78668796 64.74609936 136.765625 71.31640625 C137.78398437 71.32575195 138.80234375 71.33509766 139.8515625 71.34472656 C143.6614008 71.38486244 147.47045145 71.45068388 151.27978516 71.52392578 C152.92258519 71.55199956 154.56551689 71.5732812 156.20849609 71.58740234 C158.58238473 71.60902246 160.95471292 71.65576385 163.328125 71.70703125 C164.05241699 71.70825989 164.77670898 71.70948853 165.52294922 71.71075439 C171.82383928 71.88821617 177.18227452 73.85274768 181.7890625 78.24609375 C182.23507812 78.88804688 182.68109375 79.53 183.140625 80.19140625 C183.83285156 81.14660156 183.83285156 81.14660156 184.5390625 82.12109375 C187.31559444 87.09055538 188.01866868 91.63471724 188.0402832 97.27709961 C188.0479496 98.28102753 188.0479496 98.28102753 188.05577087 99.30523682 C188.06960283 101.50566715 188.06871321 103.70578148 188.06640625 105.90625 C188.07030023 107.45357883 188.07463633 109.00090661 188.07939148 110.54823303 C188.08684263 113.79203754 188.08657306 117.03573324 188.08129883 120.27954102 C188.07554365 124.39439006 188.09234388 128.50878317 188.1156435 132.62355709 C188.13053951 135.82304907 188.13123063 139.02243572 188.12813377 142.22195625 C188.12864033 143.73629207 188.13374988 145.25063487 188.14394569 146.76493645 C188.28726949 171.05357167 181.42539555 192.4923934 165.765625 211.31640625 C165.10949219 212.11949219 164.45335937 212.92257813 163.77734375 213.75 C153.84273064 225.39184096 142.13627905 232.58257352 128.62890625 239.375 C114.93797762 246.29221971 109.0507882 252.65684289 104.171875 267.36328125 C102.54179497 270.78644931 100.90591375 272.24226491 97.765625 274.31640625 C94.59052518 275.37477286 92.12280117 275.51884414 88.78515625 275.6328125 C87.62177734 275.67470703 86.45839844 275.71660156 85.25976562 275.75976562 C84.04482422 275.79908203 82.82988281 275.83839844 81.578125 275.87890625 C80.35158203 275.92208984 79.12503906 275.96527344 77.86132812 276.00976562 C74.82954119 276.11593715 71.79767185 276.21798577 68.765625 276.31640625 C68.53488281 277.3321875 68.30414063 278.34796875 68.06640625 279.39453125 C64.41936846 294.9909923 58.3578806 314.49085469 43.8359375 323.515625 C40.1958534 324.92358206 36.60315934 324.76868708 32.765625 324.31640625 C29.13095421 322.69240441 27.99153804 321.65527581 25.765625 318.31640625 C24.91188963 314.82325999 24.95811249 311.81887016 25.765625 308.31640625 C27.77149847 305.31186387 30.02822654 302.73256648 32.4375 300.04296875 C37.62480314 293.96790568 41.04048225 286.32750707 41.765625 278.31640625 C41.435625 277.65640625 41.105625 276.99640625 40.765625 276.31640625 C39.94360596 276.30182373 39.12158691 276.28724121 38.2746582 276.2722168 C34.54201177 276.19764292 30.81025041 276.10101113 27.078125 276.00390625 C25.78455078 275.98134766 24.49097656 275.95878906 23.15820312 275.93554688 C21.91103516 275.90009766 20.66386719 275.86464844 19.37890625 275.828125 C18.23204346 275.80194092 17.08518066 275.77575684 15.90356445 275.7487793 C10.62928915 275.022043 7.25173412 272.37716765 3.953125 268.25390625 C1.97771779 265.03087343 0.93391175 261.49319756 -0.28125 257.9296875 C-3.07082517 250.28122116 -8.92594775 244.70131311 -16.21484375 241.26171875 C-17.61372829 240.64701486 -19.01620882 240.04044 -20.421875 239.44140625 C-33.1963251 233.67680262 -43.21202566 225.95889979 -53.234375 216.31640625 C-53.89179687 215.73375 -54.54921875 215.15109375 -55.2265625 214.55078125 C-69.15355974 201.84319852 -78.45086915 180.16211807 -79.43548584 161.50579834 C-79.55592608 156.93009504 -79.56619918 152.3543823 -79.5703125 147.77734375 C-79.57675189 146.08444103 -79.58348107 144.39153939 -79.59048462 142.69863892 C-79.60239893 139.16690489 -79.60617111 135.6352683 -79.60498047 132.10351562 C-79.60477669 127.59341745 -79.63216534 123.0839452 -79.66652489 118.57399559 C-79.68882214 115.083986 -79.69281728 111.594127 -79.69176102 108.1040535 C-79.69410938 106.44157361 -79.70288951 104.77908909 -79.71842575 103.11668015 C-79.86621196 85.68394886 -79.86621196 85.68394886 -73.48828125 78.29296875 C-72.65103516 77.62394531 -72.65103516 77.62394531 -71.796875 76.94140625 C-70.96349609 76.24917969 -70.96349609 76.24917969 -70.11328125 75.54296875 C-65.36014084 72.44008707 -60.87303126 71.99187682 -55.30859375 71.90234375 C-54.56100296 71.8829776 -53.81341217 71.86361145 -53.04316711 71.84365845 C-50.66951694 71.78416707 -48.29581746 71.73760033 -45.921875 71.69140625 C-44.30662018 71.65319836 -42.69138513 71.614145 -41.07617188 71.57421875 C-37.1290679 71.47849095 -33.18186861 71.39434858 -29.234375 71.31640625 C-29.24103683 70.63259888 -29.24769867 69.9487915 -29.25456238 69.2442627 C-29.3211008 62.10624915 -29.36625253 54.96832421 -29.39916992 47.83007812 C-29.41252667 45.16844202 -29.43467314 42.50729339 -29.46069336 39.84570312 C-29.49721615 36.01295873 -29.51413392 32.18054335 -29.52734375 28.34765625 C-29.55056953 26.57219421 -29.55056953 26.57219421 -29.57426453 24.76086426 C-29.57576306 17.35026673 -29.30527982 10.92595769 -24.296875 5.0390625 C-23.61625 4.49121094 -22.935625 3.94335938 -22.234375 3.37890625 C-21.55375 2.81300781 -20.873125 2.24710937 -20.171875 1.6640625 C-14.78689381 -2.08153934 -6.10605101 -1.86811001 0 0 Z " fill="#1B84FE" transform="translate(113.234, 4.683)"/>
+                    <path d="M0 0 C4.78702843 2.54669913 8.07660309 5.59704258 10.890625 10.2265625 C12.4896382 15.96419808 13.28476952 21.67580647 11.0390625 27.34765625 C7.87306155 32.75028368 3.88924784 36.63773114 -1.796875 39.3515625 C-8.72594828 40.817328 -14.95532858 40.96372371 -21.2265625 37.37109375 C-26.25594365 33.69079553 -29.78655406 29.21463513 -31.046875 23.0390625 C-31.86388825 16.03609175 -30.2103499 10.77221529 -26.046875 5.0390625 C-18.21936302 -1.74660901 -9.73469359 -4.10083549 0 0 Z " fill="#023166" transform="translate(117.046, 126.96)"/>
+                    <path d="M0 0 C4.80944217 2.60295974 7.83634059 6.96024478 10.6171875 11.5546875 C12.23527945 19.10578327 11.5581512 25.17017917 7.8125 31.9765625 C4.56173475 36.3627625 0.26183851 38.48563716 -4.8203125 40.1796875 C-11.66310489 40.96492597 -16.99081437 40.44743632 -22.875 36.74609375 C-26.77458668 33.60606512 -29.2290962 29.9533364 -30.8203125 25.1796875 C-31.56569154 18.08793833 -31.33703579 12.20422902 -27.453125 6.08984375 C-20.31071472 -2.26575105 -9.97728957 -3.6249668 0 0 Z " fill="#013065" transform="translate(236.82, 126.82)"/>
+                    <path d="M0 0 C3.61438116 0.52572817 4.69994755 1.21883641 7.5625 3.3125 C14.60200177 8.33393212 23.81078207 10.63388477 32.4375 9.5 C40.83094807 8.07176839 47.32706716 6.61043284 53.4375 0.5 C56.57454316 0.166272 58.60304166 -0.02849028 61.3125 1.6875 C62.83981307 4.14817106 62.75445897 5.63880279 62.4375 8.5 C56.61649685 15.94654925 47.48640534 19.81430091 38.4375 21.5 C35.49335552 21.78253913 32.58140213 21.83478124 29.625 21.8125 C28.83673828 21.80686035 28.04847656 21.8012207 27.23632812 21.79541016 C15.69571334 21.55636133 5.9337418 18.23329803 -2.82421875 10.50390625 C-4.5625 8.5 -4.5625 8.5 -4.9375 5.375 C-4.45071235 1.64296137 -3.70627182 0.72317499 0 0 Z " fill="#023166" transform="translate(138.562, 180.5)"/>
+                </svg>
+            </div>
+            <h2 data-lang="title">Assistant Core</h2>
         </div>
         
-        <!-- New Wi-Fi Connection -->
-        <div class="section">
-            <h3 data-lang="new_wifi">New Wi-Fi</h3>
-            <p class="error" id="error"></p>
-            <form action="/submit" method="post" onsubmit="submitForm(event)">
-                <p>
-                    <label for="ssid">SSID:</label>
-                    <input type="text" id="ssid" name="ssid" required readonly>
-                </p>
-                <p>
-                    <label for="password" data-lang="password">Password:</label>
-                    <input type="password" id="password" name="password">
-                </p>
-                <p>
-                    <input type="submit" value="Connect" id="button" data-lang-value="connect">
-                </p>
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('wifi')" data-lang="wifi_tab">Wi-Fi</div>
+            <div class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">Nâng cao</div>
+        </div>
+
+        <div id="wifi-tab" class="tab-content active">
+            <div id="saved_list_container" style="display: none; margin-bottom: 14px;">
+                <label data-lang="saved_wifi">Mạng đã lưu</label>
+                <div id="saved_list"></div>
+            </div>
+            
+            <label data-lang="new_wifi">Thiết lập kết nối mới</label>
+            <form onsubmit="submitForm(event)">
+                <input type="text" id="ssid" name="ssid" placeholder="Tên Wi-Fi (SSID)" required readonly>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="Mật khẩu Wi-Fi">
+                    <button type="button" class="btn-toggle-password" onclick="togglePassword()" title="Hiện/ẩn mật khẩu">
+                        <svg id="eye-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+                <p id="error" style="color: #ef4444; font-size: 12px; margin: -4px 0 10px 4px; font-weight: 600;"></p>
+                <button type="submit" class="btn-submit" id="button" data-lang-value="connect">Kết nối ngay</button>
             </form>
+            
             <div id="ap_list"></div>
         </div>
-    </div>
 
-    <!-- Advanced Configuration Tab -->
-    <div id="advanced-tab" class="tab-content">
-        <form action="/advanced/submit" method="post" onsubmit="submitAdvancedForm(event)">
-            <div>
-                <p class="error" id="advanced_error"></p>
-                
-                <!-- OTA URL (visibility controlled by show_ota_config from server) -->
+        <div id="advanced-tab" class="tab-content">
+            <form onsubmit="submitAdvancedForm(event)">
                 <div id="ota_url_row" style="display: none;">
-                    <label for="ota_url" data-lang="ota_url">Custom OTA URL:</label>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <input type="text" id="ota_url" name="ota_url" style="flex: 1;">
-                        <button type="button" class="icon-btn" onclick="clearOtaUrl()" aria-label="Clear">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                        </button>
+                    <label data-lang="ota_url">Địa chỉ OTA tùy chỉnh</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <input type="text" id="ota_url" name="ota_url" style="margin-bottom: 0;">
+                        <button type="button" onclick="clearOtaUrl()" style="border: none; background: #e2e8f0; border-radius: 16px; width: 56px; cursor: pointer; font-size: 18px;">✕</button>
                     </div>
                 </div>
 
-                <!-- Max TX Power -->
-                <p class="field-inline">
-                    <label for="max_tx_power" data-lang="max_tx_power" style="white-space: nowrap;">Wi-Fi Max TX Power:</label>
-                    <select id="max_tx_power" name="max_tx_power">
-                        <option value="8">2 dBm</option>
-                        <option value="20">5 dBm</option>
-                        <option value="28">7 dBm</option>
-                        <option value="34">8 dBm</option>
-                        <option value="44">11 dBm</option>
-                        <option value="52">13 dBm</option>
-                        <option value="56">14 dBm</option>
-                        <option value="60">15 dBm</option>
-                        <option value="66">16 dBm</option>
-                        <option value="72">18 dBm</option>
-                        <option value="80">20 dBm</option>
-                    </select>
-                </p>
+                <label data-lang="max_tx_power">Công suất phát Wi-Fi</label>
+                <select id="max_tx_power" name="max_tx_power">
+                    <option value="8">Cực thấp (2 dBm)</option>
+                    <option value="20">Thấp (5 dBm)</option>
+                    <option value="44">Trung bình (11 dBm)</option>
+                    <option value="60">Cao (15 dBm)</option>
+                    <option value="80">Tối đa (20 dBm)</option>
+                </select>
 
-                <!-- Remember BSSID -->
-                <div class="switch-row">
-                    <label for="remember_bssid">
-                        <span data-lang="remember_bssid">Remember BSSID when connecting to Wi-Fi</span>
-                    </label>
+                <div class="advanced-row">
+                    <label data-lang="remember_bssid">Ghi nhớ địa chỉ BSSID</label>
                     <input type="checkbox" id="remember_bssid" name="remember_bssid">
                 </div>
 
-                <!-- Sleep Mode (visibility controlled by show_sleep_config from server) -->
-                <div class="switch-row" id="sleep_config_row" style="display: none;">
-                    <label for="sleep_mode">
-                        <span data-lang="sleep_mode">Enable Sleep Mode</span>
-                    </label>
+                <div id="sleep_config_row" class="advanced-row" style="display: none; margin-bottom: 16px;">
+                    <label data-lang="sleep_mode">Chế độ tiết kiệm pin (Sleep)</label>
                     <input type="checkbox" id="sleep_mode" name="sleep_mode">
                 </div>
 
-                <p>
-                    <input type="submit" value="Save" id="advanced_button" data-lang-value="save">
-                </p>
-            </div>
-        </form>
-    </div>
-    </div>
+                <p id="advanced_error" style="color: #ef4444; font-size: 13px; margin: -10px 0 16px 4px; font-weight: 600;"></p>
+                <button type="submit" class="btn-submit" id="advanced_button" data-lang-value="save">Lưu cấu hình</button>
+            </form>
+        </div>
     </div>
 
     <script type="text/javascript">
-        // ========== Global Variables ==========
         const button = document.getElementById('button');
         const error = document.getElementById('error');
         const ssid = document.getElementById('ssid');
-        let support5G = false; // Store 5G support status
+        let support5G = false;
 
-        // ========== Translation Data ==========
         const translations = {
-            'ar-SA': {
-                title: 'تكوين الشبكة',
-                saved_wifi: 'Wi-Fi المحفوظة',
-                new_wifi: 'Wi-Fi جديد',
-                password: 'كلمة المرور:',
-                connect: 'اتصال',
-                connecting: 'جارٍ الاتصال...',
-                select_wifi: 'حدد Wi-Fi 2.4G من القائمة أدناه:',
-                select_wifi_5g: 'حدد Wi-Fi من القائمة أدناه:',
-                scanning: 'جارٍ المسح...',
-                wifi_tab: 'تكوين Wi-Fi',
-                advanced_tab: 'خيارات متقدمة',
-                ota_url: 'عنوان OTA مخصص:',
-                max_tx_power: 'أقصى قوة إرسال Wi-Fi:',
-                remember_bssid: 'تذكر BSSID عند الاتصال بـ Wi-Fi',
-                sleep_mode: 'تمكين وضع السكون',
-                save: 'حفظ',
-                config_success: 'تم التكوين بنجاح!'
-            },
-            'bg-BG': {
-                title: 'Конфигурация на мрежата',
-                saved_wifi: 'Запазени Wi-Fi',
-                new_wifi: 'Нов Wi-Fi',
-                password: 'Парола:',
-                connect: 'Свързване',
-                connecting: 'Свързване...',
-                select_wifi: 'Изберете 2.4G Wi-Fi от списъка по-долу:',
-                select_wifi_5g: 'Изберете Wi-Fi от списъка по-долу:',
-                scanning: 'Сканиране...',
-                wifi_tab: 'Конфигурация на Wi-Fi',
-                advanced_tab: 'Разширени',
-                ota_url: 'Персонализиран OTA URL:',
-                max_tx_power: 'Макс. мощност на предаване Wi-Fi:',
-                remember_bssid: 'Запомни BSSID при свързване към Wi-Fi',
-                sleep_mode: 'Активиране на режим на заспиване',
-                save: 'Запазване',
-                config_success: 'Конфигурацията е успешна!'
-            },
-            'ca-ES': {
-                title: 'Configuració de xarxa',
-                saved_wifi: 'Wi-Fi desats',
-                new_wifi: 'Nou Wi-Fi',
-                password: 'Contrasenya:',
-                connect: 'Connectar',
-                connecting: 'Connectant...',
-                select_wifi: 'Selecciona un Wi-Fi 2.4G de la llista següent:',
-                select_wifi_5g: 'Selecciona un Wi-Fi de la llista següent:',
-                scanning: 'Escanejant...',
-                wifi_tab: 'Configuració Wi-Fi',
-                advanced_tab: 'Avançat',
-                ota_url: 'URL OTA personalitzat:',
-                max_tx_power: 'Potència màxima TX Wi-Fi:',
-                remember_bssid: 'Recordar BSSID en connectar a Wi-Fi',
-                sleep_mode: 'Activar mode de suspensió',
-                save: 'Desar',
-                config_success: 'Configuració completada correctament!'
-            },
-            'cs-CZ': {
-                title: 'Konfigurace sítě',
-                saved_wifi: 'Uložené Wi-Fi',
-                new_wifi: 'Nové Wi-Fi',
-                password: 'Heslo:',
-                connect: 'Připojit',
-                connecting: 'Připojování...',
-                select_wifi: 'Vyberte 2.4G Wi-Fi ze seznamu níže:',
-                select_wifi_5g: 'Vyberte Wi-Fi ze seznamu níže:',
-                scanning: 'Skenování...',
-                wifi_tab: 'Konfigurace Wi-Fi',
-                advanced_tab: 'Pokročilé',
-                ota_url: 'Vlastní OTA URL:',
-                max_tx_power: 'Max. vysílací výkon Wi-Fi:',
-                remember_bssid: 'Pamatovat si BSSID při připojení k Wi-Fi',
-                sleep_mode: 'Povolit režim spánku',
-                save: 'Uložit',
-                config_success: 'Konfigurace byla úspěšná!'
-            },
-            'da-DK': {
-                title: 'Netværkskonfiguration',
-                saved_wifi: 'Gemte Wi-Fi',
-                new_wifi: 'Ny Wi-Fi',
-                password: 'Adgangskode:',
-                connect: 'Forbind',
-                connecting: 'Forbinder...',
-                select_wifi: 'Vælg en 2.4G Wi-Fi fra listen nedenfor:',
-                select_wifi_5g: 'Vælg en Wi-Fi fra listen nedenfor:',
-                scanning: 'Scanner...',
-                wifi_tab: 'Wi-Fi-konfiguration',
-                advanced_tab: 'Avanceret',
-                ota_url: 'Brugerdefineret OTA URL:',
-                max_tx_power: 'Wi-Fi maks. TX-effekt:',
-                remember_bssid: 'Husk BSSID ved forbindelse til Wi-Fi',
-                sleep_mode: 'Aktiver dvaletilstand',
-                save: 'Gem',
-                config_success: 'Konfigurationen lykkedes!'
-            },
-            'de-DE': {
-                title: 'Netzwerk-Konfiguration',
-                saved_wifi: 'Gespeicherte Wi-Fi-Verbindungen',
-                new_wifi: 'Neue Wi-Fi-Verbindung',
-                password: 'Passwort:',
-                connect: 'Verbinden',
-                connecting: 'Verbindung wird hergestellt...',
-                select_wifi: 'Wähle ein 2.4G Wi-Fi aus der Liste:',
-                select_wifi_5g: 'Wähle ein Wi-Fi aus der Liste:',
-                scanning: 'Scanne...',
-                wifi_tab: 'Wi-Fi-Konfiguration',
-                advanced_tab: 'Erweitert',
-                ota_url: 'Benutzerdefinierte OTA-URL:',
-                max_tx_power: 'Wi-Fi Max. Sendeleistung:',
-                remember_bssid: 'BSSID beim Verbinden mit Wi-Fi merken',
-                sleep_mode: 'Schlafmodus aktivieren',
-                save: 'Speichern',
-                config_success: 'Konfiguration erfolgreich!'
-            },
-            'el-GR': {
-                title: 'Διαμόρφωση δικτύου',
-                saved_wifi: 'Αποθηκευμένα Wi-Fi',
-                new_wifi: 'Νέο Wi-Fi',
-                password: 'Κωδικός πρόσβασης:',
-                connect: 'Σύνδεση',
-                connecting: 'Σύνδεση...',
-                select_wifi: 'Επιλέξτε ένα 2.4G Wi-Fi από την παρακάτω λίστα:',
-                select_wifi_5g: 'Επιλέξτε ένα Wi-Fi από την παρακάτω λίστα:',
-                scanning: 'Σάρωση...',
-                wifi_tab: 'Διαμόρφωση Wi-Fi',
-                advanced_tab: 'Για προχωρημένους',
-                ota_url: 'Προσαρμοσμένη διεύθυνση OTA:',
-                max_tx_power: 'Μέγιστη ισχύς μετάδοσης Wi-Fi:',
-                remember_bssid: 'Απομνημόνευση BSSID κατά τη σύνδεση σε Wi-Fi',
-                sleep_mode: 'Ενεργοποίηση λειτουργίας αναστολής',
-                save: 'Αποθήκευση',
-                config_success: 'Η διαμόρφωση ολοκληρώθηκε με επιτυχία!'
+            'vi-VN': {
+                title: 'Assistant Core',
+                saved_wifi: 'Mạng đã lưu',
+                new_wifi: 'Thiết lập kết nối mới',
+                password: 'Mật khẩu Wi-Fi',
+                connect: 'Kết nối ngay',
+                connecting: 'Đang kết nối...',
+                select_wifi: 'Chọn Wi-Fi 2.4G:',
+                select_wifi_5g: 'Chọn Wi-Fi:',
+                scanning: 'Đang tìm kiếm các mạng khả dụng...',
+                wifi_tab: 'Wi-Fi',
+                advanced_tab: 'Nâng cao',
+                ota_url: 'Địa chỉ OTA tùy chỉnh',
+                max_tx_power: 'Công suất phát',
+                remember_bssid: 'Ghi nhớ BSSID',
+                sleep_mode: 'Chế độ tiết kiệm pin',
+                save: 'Lưu cấu hình'
             },
             'en-US': {
-                title: 'Network Configuration',
-                saved_wifi: 'Saved Wi-Fi',
-                new_wifi: 'New Wi-Fi',
-                password: 'Password:',
-                connect: 'Connect',
+                title: 'Assistant Core',
+                saved_wifi: 'Saved Networks',
+                new_wifi: 'Setup New Connection',
+                password: 'Wi-Fi Password',
+                connect: 'Connect Now',
                 connecting: 'Connecting...',
-                select_wifi: 'Select a 2.4G Wi-Fi from the list below:',
-                select_wifi_5g: 'Select a Wi-Fi from the list below:',
-                scanning: 'Scanning...',
-                wifi_tab: 'Wi-Fi Config',
+                select_wifi: 'Select 2.4G Wi-Fi:',
+                select_wifi_5g: 'Select Wi-Fi:',
+                scanning: 'Searching for networks...',
+                wifi_tab: 'Wi-Fi',
                 advanced_tab: 'Advanced',
-                ota_url: 'Custom OTA URL:',
-                max_tx_power: 'Wi-Fi Max TX Power:',
-                remember_bssid: 'Remember BSSID when connecting to Wi-Fi',
-                sleep_mode: 'Enable Sleep Mode',
-                save: 'Save',
-                config_success: 'Configuration successful!'
-            },
-            'es-ES': {
-                title: 'Configuración de red',
-                saved_wifi: 'Wi-Fi guardados',
-                new_wifi: 'Nuevo Wi-Fi',
-                password: 'Contraseña:',
-                connect: 'Conectar',
-                connecting: 'Conectando...',
-                select_wifi: 'Seleccione un Wi-Fi 2.4G de la lista a continuación:',
-                select_wifi_5g: 'Seleccione un Wi-Fi de la lista a continuación:',
-                scanning: 'Escaneando...',
-                wifi_tab: 'Configuración Wi-Fi',
-                advanced_tab: 'Avanzado',
-                ota_url: 'URL OTA personalizada:',
-                max_tx_power: 'Potencia máxima TX Wi-Fi:',
-                remember_bssid: 'Recordar BSSID al conectarse a Wi-Fi',
-                sleep_mode: 'Activar modo de suspensión',
-                save: 'Guardar',
-                config_success: '¡Configuración exitosa!'
-            },
-            'fa-IR': {
-                title: 'پیکربندی شبکه',
-                saved_wifi: 'Wi-Fi ذخیره شده',
-                new_wifi: 'Wi-Fi جدید',
-                password: 'رمز عبور:',
-                connect: 'اتصال',
-                connecting: 'در حال اتصال...',
-                select_wifi: 'یک Wi-Fi 2.4G از لیست زیر انتخاب کنید:',
-                select_wifi_5g: 'یک Wi-Fi از لیست زیر انتخاب کنید:',
-                scanning: 'در حال اسکن...',
-                wifi_tab: 'پیکربندی Wi-Fi',
-                advanced_tab: 'پیشرفته',
-                ota_url: 'آدرس OTA سفارشی:',
-                max_tx_power: 'حداکثر قدرت انتقال Wi-Fi:',
-                remember_bssid: 'به خاطر سپردن BSSID هنگام اتصال به Wi-Fi',
-                sleep_mode: 'فعال کردن حالت خواب',
-                save: 'ذخیره',
-                config_success: 'پیکربندی با موفقیت انجام شد!'
-            },
-            'fi-FI': {
-                title: 'Verkon määritys',
-                saved_wifi: 'Tallennetut Wi-Fi',
-                new_wifi: 'Uusi Wi-Fi',
-                password: 'Salasana:',
-                connect: 'Yhdistä',
-                connecting: 'Yhdistetään...',
-                select_wifi: 'Valitse 2.4G Wi-Fi alla olevasta luettelosta:',
-                select_wifi_5g: 'Valitse Wi-Fi alla olevasta luettelosta:',
-                scanning: 'Etsitään...',
-                wifi_tab: 'Wi-Fi-määritys',
-                advanced_tab: 'Lisäasetukset',
-                ota_url: 'Mukautettu OTA-osoite:',
-                max_tx_power: 'Wi-Fi maks. lähetysteho:',
-                remember_bssid: 'Muista BSSID yhdistettäessä Wi-Fi-verkkoon',
-                sleep_mode: 'Ota lepotila käyttöön',
-                save: 'Tallenna',
-                config_success: 'Määritys onnistui!'
-            },
-            'fil-PH': {
-                title: 'Pagsasaayos ng Network',
-                saved_wifi: 'Naka-save na Wi-Fi',
-                new_wifi: 'Bagong Wi-Fi',
-                password: 'Password:',
-                connect: 'Kumonekta',
-                connecting: 'Kumukonekta...',
-                select_wifi: 'Pumili ng 2.4G Wi-Fi mula sa listahan sa ibaba:',
-                select_wifi_5g: 'Pumili ng Wi-Fi mula sa listahan sa ibaba:',
-                scanning: 'Nag-scan...',
-                wifi_tab: 'Pagsasaayos ng Wi-Fi',
-                advanced_tab: 'Advanced',
-                ota_url: 'Custom OTA URL:',
-                max_tx_power: 'Wi-Fi Max TX Power:',
-                remember_bssid: 'Tandaan ang BSSID kapag kumokonekta sa Wi-Fi',
-                sleep_mode: 'I-enable ang Sleep Mode',
-                save: 'I-save',
-                config_success: 'Matagumpay ang configuration!'
-            },
-            'fr-FR': {
-                title: 'Configuration réseau',
-                saved_wifi: 'Wi-Fi enregistrés',
-                new_wifi: 'Nouveau Wi-Fi',
-                password: 'Mot de passe:',
-                connect: 'Connecter',
-                connecting: 'Connexion en cours...',
-                select_wifi: 'Sélectionnez un Wi-Fi 2.4G dans la liste ci-dessous:',
-                select_wifi_5g: 'Sélectionnez un Wi-Fi dans la liste ci-dessous:',
-                scanning: 'Analyse en cours...',
-                wifi_tab: 'Configuration Wi-Fi',
-                advanced_tab: 'Avancé',
-                ota_url: 'URL OTA personnalisée:',
-                max_tx_power: 'Puissance TX maximale Wi-Fi:',
-                remember_bssid: 'Mémoriser le BSSID lors de la connexion au Wi-Fi',
-                sleep_mode: 'Activer le mode veille',
-                save: 'Enregistrer',
-                config_success: 'Configuration réussie !'
-            },
-            'he-IL': {
-                title: 'הגדרות רשת',
-                saved_wifi: 'Wi-Fi שמורים',
-                new_wifi: 'Wi-Fi חדש',
-                password: 'סיסמה:',
-                connect: 'התחבר',
-                connecting: 'מתחבר...',
-                select_wifi: 'בחר Wi-Fi 2.4G מהרשימה למטה:',
-                select_wifi_5g: 'בחר Wi-Fi מהרשימה למטה:',
-                scanning: 'סורק...',
-                wifi_tab: 'הגדרות Wi-Fi',
-                advanced_tab: 'מתקדם',
-                ota_url: 'כתובת OTA מותאמת אישית:',
-                max_tx_power: 'הספק שידור מקסימלי Wi-Fi:',
-                remember_bssid: 'זכור BSSID בעת התחברות ל-Wi-Fi',
-                sleep_mode: 'הפעל מצב שינה',
-                save: 'שמור',
-                config_success: 'ההגדרה הושלמה בהצלחה!'
-            },
-            'hi-IN': {
-                title: 'नेटवर्क कॉन्फ़िगरेशन',
-                saved_wifi: 'सहेजे गए Wi-Fi',
-                new_wifi: 'नया Wi-Fi',
-                password: 'पासवर्ड:',
-                connect: 'कनेक्ट करें',
-                connecting: 'कनेक्ट हो रहा है...',
-                select_wifi: 'नीचे दी गई सूची से 2.4G Wi-Fi चुनें:',
-                select_wifi_5g: 'नीचे दी गई सूची से Wi-Fi चुनें:',
-                scanning: 'स्कैन कर रहा है...',
-                wifi_tab: 'Wi-Fi कॉन्फ़िगरेशन',
-                advanced_tab: 'उन्नत',
-                ota_url: 'कस्टम OTA URL:',
-                max_tx_power: 'Wi-Fi अधिकतम TX पावर:',
-                remember_bssid: 'Wi-Fi से कनेक्ट करते समय BSSID याद रखें',
-                sleep_mode: 'स्लीप मोड सक्षम करें',
-                save: 'सहेजें',
-                config_success: 'कॉन्फ़िगरेशन सफल!'
-            },
-            'hr-HR': {
-                title: 'Konfiguracija mreže',
-                saved_wifi: 'Spremljene Wi-Fi mreže',
-                new_wifi: 'Nova Wi-Fi mreža',
-                password: 'Lozinka:',
-                connect: 'Poveži',
-                connecting: 'Povezivanje...',
-                select_wifi: 'Odaberite 2.4G Wi-Fi s popisa ispod:',
-                select_wifi_5g: 'Odaberite Wi-Fi s popisa ispod:',
-                scanning: 'Skeniranje...',
-                wifi_tab: 'Konfiguracija Wi-Fi',
-                advanced_tab: 'Napredno',
-                ota_url: 'Prilagođeni OTA URL:',
-                max_tx_power: 'Wi-Fi maksimalna TX snaga:',
-                remember_bssid: 'Zapamti BSSID pri povezivanju na Wi-Fi',
-                sleep_mode: 'Omogući način spavanja',
-                save: 'Spremi',
-                config_success: 'Konfiguracija uspješna!'
-            },
-            'hu-HU': {
-                title: 'Hálózati konfiguráció',
-                saved_wifi: 'Mentett Wi-Fi hálózatok',
-                new_wifi: 'Új Wi-Fi hálózat',
-                password: 'Jelszó:',
-                connect: 'Csatlakozás',
-                connecting: 'Csatlakozás...',
-                select_wifi: 'Válasszon egy 2.4G Wi-Fi hálózatot az alábbi listából:',
-                select_wifi_5g: 'Válasszon egy Wi-Fi hálózatot az alábbi listából:',
-                scanning: 'Keresés...',
-                wifi_tab: 'Wi-Fi konfiguráció',
-                advanced_tab: 'Speciális',
-                ota_url: 'Egyéni OTA URL:',
-                max_tx_power: 'Wi-Fi max. adási teljesítmény:',
-                remember_bssid: 'BSSID megjegyzése Wi-Fi csatlakozáskor',
-                sleep_mode: 'Alvó mód engedélyezése',
-                save: 'Mentés',
-                config_success: 'Sikeres konfiguráció!'
-            },
-            'id-ID': {
-                title: 'Konfigurasi Jaringan',
-                saved_wifi: 'Wi-Fi Tersimpan',
-                new_wifi: 'Wi-Fi Baru',
-                password: 'Kata Sandi:',
-                connect: 'Hubungkan',
-                connecting: 'Menghubungkan...',
-                select_wifi: 'Pilih Wi-Fi 2.4G dari daftar di bawah:',
-                select_wifi_5g: 'Pilih Wi-Fi dari daftar di bawah:',
-                scanning: 'Memindai...',
-                wifi_tab: 'Konfigurasi Wi-Fi',
-                advanced_tab: 'Lanjutan',
-                ota_url: 'URL OTA Kustom:',
-                max_tx_power: 'Daya Pancar Maks Wi-Fi:',
-                remember_bssid: 'Ingat BSSID saat menghubungkan ke Wi-Fi',
-                sleep_mode: 'Aktifkan Mode Tidur',
-                save: 'Simpan',
-                config_success: 'Konfigurasi berhasil!'
-            },
-            'it-IT': {
-                title: 'Configurazione di rete',
-                saved_wifi: 'Wi-Fi salvate',
-                new_wifi: 'Nuova Wi-Fi',
-                password: 'Password:',
-                connect: 'Connetti',
-                connecting: 'Connessione in corso...',
-                select_wifi: 'Seleziona una Wi-Fi 2.4G dall\'elenco sottostante:',
-                select_wifi_5g: 'Seleziona una Wi-Fi dall\'elenco sottostante:',
-                scanning: 'Scansione in corso...',
-                wifi_tab: 'Configurazione Wi-Fi',
-                advanced_tab: 'Avanzate',
-                ota_url: 'URL OTA personalizzato:',
-                max_tx_power: 'Potenza TX massima Wi-Fi:',
-                remember_bssid: 'Ricorda BSSID durante la connessione al Wi-Fi',
-                sleep_mode: 'Abilita modalità sospensione',
-                save: 'Salva',
-                config_success: 'Configurazione riuscita!'
-            },
-            'ja-JP': {
-                title: 'ネットワーク設定',
-                saved_wifi: '保存済みのWi-Fi',
-                new_wifi: '新しいWi-Fi',
-                password: 'パスワード:',
-                connect: '接続',
-                connecting: '接続中...',
-                select_wifi: '以下のリストから2.4G Wi-Fiを選択してください:',
-                select_wifi_5g: '以下のリストからWi-Fiを選択してください:',
-                scanning: 'スキャン中...',
-                wifi_tab: 'Wi-Fi設定',
-                advanced_tab: '詳細設定',
-                ota_url: 'カスタムOTA URL:',
-                max_tx_power: 'Wi-Fi最大送信電力:',
-                remember_bssid: 'Wi-Fi接続時にBSSIDを記憶する',
-                sleep_mode: 'スリープモードを有効にする',
-                save: '保存',
-                config_success: '設定が完了しました！'
-            },
-            'ko-KR': {
-                title: '네트워크 구성',
-                saved_wifi: '저장된 Wi-Fi',
-                new_wifi: '새 Wi-Fi',
-                password: '비밀번호:',
-                connect: '연결',
-                connecting: '연결 중...',
-                select_wifi: '아래 목록에서 2.4G Wi-Fi를 선택하세요:',
-                select_wifi_5g: '아래 목록에서 Wi-Fi를 선택하세요:',
-                scanning: '스캔 중...',
-                wifi_tab: 'Wi-Fi 구성',
-                advanced_tab: '고급',
-                ota_url: '사용자 정의 OTA URL:',
-                max_tx_power: 'Wi-Fi 최대 송신 전력:',
-                remember_bssid: 'Wi-Fi 연결 시 BSSID 기억',
-                sleep_mode: '절전 모드 활성화',
-                save: '저장',
-                config_success: '설정이 완료되었습니다!'
-            },
-            'ms-MY': {
-                title: 'Konfigurasi Rangkaian',
-                saved_wifi: 'Wi-Fi Tersimpan',
-                new_wifi: 'Wi-Fi Baharu',
-                password: 'Kata Laluan:',
-                connect: 'Sambung',
-                connecting: 'Menyambung...',
-                select_wifi: 'Pilih Wi-Fi 2.4G dari senarai di bawah:',
-                select_wifi_5g: 'Pilih Wi-Fi dari senarai di bawah:',
-                scanning: 'Mengimbas...',
-                wifi_tab: 'Konfigurasi Wi-Fi',
-                advanced_tab: 'Lanjutan',
-                ota_url: 'URL OTA Tersuai:',
-                max_tx_power: 'Kuasa TX Maksimum Wi-Fi:',
-                remember_bssid: 'Ingat BSSID semasa menyambung ke Wi-Fi',
-                sleep_mode: 'Dayakan Mod Tidur',
-                save: 'Simpan',
-                config_success: 'Konfigurasi berjaya!'
-            },
-            'nb-NO': {
-                title: 'Nettverkskonfigurasjon',
-                saved_wifi: 'Lagrede Wi-Fi',
-                new_wifi: 'Nytt Wi-Fi',
-                password: 'Passord:',
-                connect: 'Koble til',
-                connecting: 'Kobler til...',
-                select_wifi: 'Velg et 2.4G Wi-Fi fra listen nedenfor:',
-                select_wifi_5g: 'Velg et Wi-Fi fra listen nedenfor:',
-                scanning: 'Skanner...',
-                wifi_tab: 'Wi-Fi-konfigurasjon',
-                advanced_tab: 'Avansert',
-                ota_url: 'Egendefinert OTA-URL:',
-                max_tx_power: 'Wi-Fi maks. sendeeffekt:',
-                remember_bssid: 'Husk BSSID ved tilkobling til Wi-Fi',
-                sleep_mode: 'Aktiver hvilemodus',
-                save: 'Lagre',
-                config_success: 'Konfigurasjonen var vellykket!'
-            },
-            'nl-NL': {
-                title: 'Netwerkconfiguratie',
-                saved_wifi: 'Opgeslagen Wi-Fi',
-                new_wifi: 'Nieuwe Wi-Fi',
-                password: 'Wachtwoord:',
-                connect: 'Verbinden',
-                connecting: 'Verbinden...',
-                select_wifi: 'Selecteer een 2.4G Wi-Fi uit de onderstaande lijst:',
-                select_wifi_5g: 'Selecteer een Wi-Fi uit de onderstaande lijst:',
-                scanning: 'Scannen...',
-                wifi_tab: 'Wi-Fi-configuratie',
-                advanced_tab: 'Geavanceerd',
-                ota_url: 'Aangepaste OTA-URL:',
-                max_tx_power: 'Wi-Fi max. zendvermogen:',
-                remember_bssid: 'BSSID onthouden bij verbinden met Wi-Fi',
-                sleep_mode: 'Slaapmodus inschakelen',
-                save: 'Opslaan',
-                config_success: 'Configuratie gelukt!'
-            },
-            'pl-PL': {
-                title: 'Konfiguracja sieci',
-                saved_wifi: 'Zapisane Wi-Fi',
-                new_wifi: 'Nowe Wi-Fi',
-                password: 'Hasło:',
-                connect: 'Połącz',
-                connecting: 'Łączenie...',
-                select_wifi: 'Wybierz Wi-Fi 2.4G z poniższej listy:',
-                select_wifi_5g: 'Wybierz Wi-Fi z poniższej listy:',
-                scanning: 'Skanowanie...',
-                wifi_tab: 'Konfiguracja Wi-Fi',
-                advanced_tab: 'Zaawansowane',
-                ota_url: 'Niestandardowy adres URL OTA:',
-                max_tx_power: 'Maksymalna moc nadawania Wi-Fi:',
-                remember_bssid: 'Zapamiętaj BSSID podczas łączenia z Wi-Fi',
-                sleep_mode: 'Włącz tryb uśpienia',
-                save: 'Zapisz',
-                config_success: 'Konfiguracja zakończona sukcesem!'
-            },
-            'pt-PT': {
-                title: 'Configuração de rede',
-                saved_wifi: 'Wi-Fi guardadas',
-                new_wifi: 'Nova Wi-Fi',
-                password: 'Palavra-passe:',
-                connect: 'Ligar',
-                connecting: 'A ligar...',
-                select_wifi: 'Selecione uma Wi-Fi 2.4G da lista abaixo:',
-                select_wifi_5g: 'Selecione uma Wi-Fi da lista abaixo:',
-                scanning: 'A procurar...',
-                wifi_tab: 'Configuração Wi-Fi',
-                advanced_tab: 'Avançado',
-                ota_url: 'URL OTA personalizado:',
-                max_tx_power: 'Potência TX máxima Wi-Fi:',
-                remember_bssid: 'Lembrar BSSID ao ligar ao Wi-Fi',
-                sleep_mode: 'Ativar modo de suspensão',
-                save: 'Guardar',
-                config_success: 'Configuração bem-sucedida!'
-            },
-            'ro-RO': {
-                title: 'Configurare rețea',
-                saved_wifi: 'Wi-Fi salvate',
-                new_wifi: 'Wi-Fi nou',
-                password: 'Parolă:',
-                connect: 'Conectare',
-                connecting: 'Se conectează...',
-                select_wifi: 'Selectați o Wi-Fi 2.4G din lista de mai jos:',
-                select_wifi_5g: 'Selectați o Wi-Fi din lista de mai jos:',
-                scanning: 'Se scanează...',
-                wifi_tab: 'Configurare Wi-Fi',
-                advanced_tab: 'Avansat',
-                ota_url: 'URL OTA personalizat:',
-                max_tx_power: 'Putere maximă TX Wi-Fi:',
-                remember_bssid: 'Reține BSSID la conectarea la Wi-Fi',
-                sleep_mode: 'Activează modul de repaus',
-                save: 'Salvare',
-                config_success: 'Configurare reușită!'
-            },
-            'ru-RU': {
-                title: 'Настройка сети',
-                saved_wifi: 'Сохраненные Wi-Fi',
-                new_wifi: 'Новая Wi-Fi',
-                password: 'Пароль:',
-                connect: 'Подключить',
-                connecting: 'Подключение...',
-                select_wifi: 'Выберите Wi-Fi 2.4G из списка ниже:',
-                select_wifi_5g: 'Выберите Wi-Fi из списка ниже:',
-                scanning: 'Сканирование...',
-                wifi_tab: 'Настройка Wi-Fi',
-                advanced_tab: 'Дополнительно',
-                ota_url: 'Пользовательский URL OTA:',
-                max_tx_power: 'Макс. мощность передачи Wi-Fi:',
-                remember_bssid: 'Запомнить BSSID при подключении к Wi-Fi',
-                sleep_mode: 'Включить режим сна',
-                save: 'Сохранить',
-                config_success: 'Настройка успешно завершена!'
-            },
-            'sk-SK': {
-                title: 'Konfigurácia siete',
-                saved_wifi: 'Uložené Wi-Fi',
-                new_wifi: 'Nové Wi-Fi',
-                password: 'Heslo:',
-                connect: 'Pripojiť',
-                connecting: 'Pripájanie...',
-                select_wifi: 'Vyberte 2.4G Wi-Fi zo zoznamu nižšie:',
-                select_wifi_5g: 'Vyberte Wi-Fi zo zoznamu nižšie:',
-                scanning: 'Skenovanie...',
-                wifi_tab: 'Konfigurácia Wi-Fi',
-                advanced_tab: 'Pokročilé',
-                ota_url: 'Vlastná URL OTA:',
-                max_tx_power: 'Max. vysielací výkon Wi-Fi:',
-                remember_bssid: 'Zapamätať si BSSID pri pripojení k Wi-Fi',
-                sleep_mode: 'Povoliť režim spánku',
-                save: 'Uložiť',
-                config_success: 'Konfigurácia bola úspešná!'
-            },
-            'sl-SI': {
-                title: 'Konfiguracija omrežja',
-                saved_wifi: 'Shranjeni Wi-Fi',
-                new_wifi: 'Nov Wi-Fi',
-                password: 'Geslo:',
-                connect: 'Poveži',
-                connecting: 'Povezovanje...',
-                select_wifi: 'Izberite 2.4G Wi-Fi s spodnjega seznama:',
-                select_wifi_5g: 'Izberite Wi-Fi s spodnjega seznama:',
-                scanning: 'Iskanje...',
-                wifi_tab: 'Konfiguracija Wi-Fi',
-                advanced_tab: 'Napredno',
-                ota_url: 'Prilagojen URL OTA:',
-                max_tx_power: 'Wi-Fi maks. oddajna moč:',
-                remember_bssid: 'Zapomni si BSSID ob povezovanju na Wi-Fi',
-                sleep_mode: 'Omogoči način spanja',
-                save: 'Shrani',
-                config_success: 'Konfiguracija uspešna!'
-            },
-            'sr-RS': {
-                title: 'Конфигурација мреже',
-                saved_wifi: 'Сачуване Wi-Fi мреже',
-                new_wifi: 'Нова Wi-Fi мрежа',
-                password: 'Лозинка:',
-                connect: 'Повежи',
-                connecting: 'Повезивање...',
-                select_wifi: 'Изаберите 2.4G Wi-Fi са листе испод:',
-                select_wifi_5g: 'Изаберите Wi-Fi са листе испод:',
-                scanning: 'Скенирање...',
-                wifi_tab: 'Конфигурација Wi-Fi',
-                advanced_tab: 'Напредно',
-                ota_url: 'Прилагођени OTA URL:',
-                max_tx_power: 'Wi-Fi максимална снага преноса:',
-                remember_bssid: 'Запамти BSSID приликом повезивања на Wi-Fi',
-                sleep_mode: 'Омогући режим спавања',
-                save: 'Сачувај',
-                config_success: 'Конфигурација је успешна!'
-            },
-            'sv-SE': {
-                title: 'Nätverkskonfiguration',
-                saved_wifi: 'Sparade Wi-Fi',
-                new_wifi: 'Nytt Wi-Fi',
-                password: 'Lösenord:',
-                connect: 'Anslut',
-                connecting: 'Ansluter...',
-                select_wifi: 'Välj ett 2.4G Wi-Fi från listan nedan:',
-                select_wifi_5g: 'Välj ett Wi-Fi från listan nedan:',
-                scanning: 'Söker...',
-                wifi_tab: 'Wi-Fi-konfiguration',
-                advanced_tab: 'Avancerat',
-                ota_url: 'Anpassad OTA-URL:',
-                max_tx_power: 'Wi-Fi max. sändningseffekt:',
-                remember_bssid: 'Kom ihåg BSSID vid anslutning till Wi-Fi',
-                sleep_mode: 'Aktivera viloläge',
-                save: 'Spara',
-                config_success: 'Konfigurationen lyckades!'
-            },
-            'th-TH': {
-                title: 'การกำหนดค่าเครือข่าย',
-                saved_wifi: 'Wi-Fi ที่บันทึกไว้',
-                new_wifi: 'Wi-Fi ใหม่',
-                password: 'รหัสผ่าน:',
-                connect: 'เชื่อมต่อ',
-                connecting: 'กำลังเชื่อมต่อ...',
-                select_wifi: 'เลือก Wi-Fi 2.4G จากรายการด้านล่าง:',
-                select_wifi_5g: 'เลือก Wi-Fi จากรายการด้านล่าง:',
-                scanning: 'กำลังสแกน...',
-                wifi_tab: 'การกำหนดค่า Wi-Fi',
-                advanced_tab: 'ขั้นสูง',
-                ota_url: 'URL OTA กำหนดเอง:',
-                max_tx_power: 'กำลังส่งสูงสุด Wi-Fi:',
-                remember_bssid: 'จำ BSSID เมื่อเชื่อมต่อกับ Wi-Fi',
-                sleep_mode: 'เปิดใช้งานโหมดสลีป',
-                save: 'บันทึก',
-                config_success: 'กำหนดค่าสำเร็จ!'
-            },
-            'tr-TR': {
-                title: 'Ağ Yapılandırması',
-                saved_wifi: 'Kaydedilmiş Wi-Fi',
-                new_wifi: 'Yeni Wi-Fi',
-                password: 'Şifre:',
-                connect: 'Bağlan',
-                connecting: 'Bağlanıyor...',
-                select_wifi: 'Aşağıdaki listeden bir 2.4G Wi-Fi seçin:',
-                select_wifi_5g: 'Aşağıdaki listeden bir Wi-Fi seçin:',
-                scanning: 'Taranıyor...',
-                wifi_tab: 'Wi-Fi Yapılandırması',
-                advanced_tab: 'Gelişmiş',
-                ota_url: 'Özel OTA URL:',
-                max_tx_power: 'Wi-Fi Maks. İletim Gücü:',
-                remember_bssid: 'Wi-Fi\'ye bağlanırken BSSID\'yi hatırla',
-                sleep_mode: 'Uyku Modunu Etkinleştir',
-                save: 'Kaydet',
-                config_success: 'Yapılandırma başarılı!'
-            },
-            'uk-UA': {
-                title: 'Налаштування мережі',
-                saved_wifi: 'Збережені Wi-Fi',
-                new_wifi: 'Нова Wi-Fi',
-                password: 'Пароль:',
-                connect: 'Підключити',
-                connecting: 'Підключення...',
-                select_wifi: 'Виберіть Wi-Fi 2.4G зі списку нижче:',
-                select_wifi_5g: 'Виберіть Wi-Fi зі списку нижче:',
-                scanning: 'Сканування...',
-                wifi_tab: 'Налаштування Wi-Fi',
-                advanced_tab: 'Додатково',
-                ota_url: 'Користувацька URL-адреса OTA:',
-                max_tx_power: 'Макс. потужність передачі Wi-Fi:',
-                remember_bssid: 'Запам\'ятати BSSID при підключенні до Wi-Fi',
-                sleep_mode: 'Увімкнути режим сну',
-                save: 'Зберегти',
-                config_success: 'Налаштування успішно завершено!'
-            },
-            'vi-VN': {
-                title: 'Cấu hình mạng',
-                saved_wifi: 'Wi-Fi đã lưu',
-                new_wifi: 'Wi-Fi mới',
-                password: 'Mật khẩu:',
-                connect: 'Kết nối',
-                connecting: 'Đang kết nối...',
-                select_wifi: 'Chọn Wi-Fi 2.4G từ danh sách bên dưới:',
-                select_wifi_5g: 'Chọn Wi-Fi từ danh sách bên dưới:',
-                scanning: 'Đang quét...',
-                wifi_tab: 'Cấu hình Wi-Fi',
-                advanced_tab: 'Tùy chọn nâng cao',
-                ota_url: 'Địa chỉ OTA tùy chỉnh:',
-                max_tx_power: 'Công suất phát Wi-Fi tối đa:',
-                remember_bssid: 'Ghi nhớ BSSID khi kết nối với Wi-Fi',
-                sleep_mode: 'Bật chế độ ngủ',
-                save: 'Lưu',
-                config_success: 'Cấu hình thành công!'
+                ota_url: 'Custom OTA URL',
+                max_tx_power: 'TX Power',
+                remember_bssid: 'Remember BSSID',
+                sleep_mode: 'Sleep Mode',
+                save: 'Save Config'
             },
             'zh-CN': {
-                title: '网络配置',
-                saved_wifi: '已保存的 Wi-Fi',
-                new_wifi: '新的 Wi-Fi',
-                password: '密码:',
-                connect: '连接',
+                title: 'Assistant Core',
+                saved_wifi: '已保存的网络',
+                new_wifi: '设置新连接',
+                password: 'Wi-Fi 密码',
+                connect: '立即连接',
                 connecting: '正在连接...',
-                select_wifi: '从下面列表选择 2.4G Wi-Fi:',
-                select_wifi_5g: '从下面列表选择 Wi-Fi:',
-                scanning: '扫描中...',
-                wifi_tab: 'Wi-Fi 配置',
-                advanced_tab: '高级选项',
-                ota_url: '自定义 OTA 地址:',
-                max_tx_power: 'Wi-Fi 最大发射功率:',
-                remember_bssid: '连接 Wi-Fi 时记住 BSSID',
-                sleep_mode: '启用睡眠模式',
-                save: '保存',
-                config_success: '配置成功！'
-            },
-            'zh-TW': {
-                title: '網路設定',
-                saved_wifi: '已儲存的 Wi-Fi',
-                new_wifi: '新的 Wi-Fi',
-                password: '密碼:',
-                connect: '連接',
-                connecting: '正在連接...',
-                select_wifi: '從下方列表選擇 2.4G Wi-Fi:',
-                select_wifi_5g: '從下方列表選擇 Wi-Fi:',
-                scanning: '掃描中...',
-                wifi_tab: 'Wi-Fi 設定',
-                advanced_tab: '進階選項',
-                ota_url: '自定義 OTA 位址:',
-                max_tx_power: 'Wi-Fi 最大發射功率:',
-                remember_bssid: '連接 Wi-Fi 時記住 BSSID',
-                sleep_mode: '啟用睡眠模式',
-                save: '儲存',
-                config_success: '設定成功！'
+                select_wifi: '选择 2.4G Wi-Fi:',
+                select_wifi_5g: '选择 Wi-Fi:',
+                scanning: '正在搜索网络...',
+                wifi_tab: 'Wi-Fi',
+                advanced_tab: '高级设置',
+                ota_url: '自定义 OTA 地址',
+                max_tx_power: '发射功率',
+                remember_bssid: '记住 BSSID',
+                sleep_mode: '节能模式',
+                save: '保存配置'
             }
         };
 
-        // ========== Language Mapping ==========
-        // Maps browser language codes to supported language codes
-        const languageMap = {
-            // Arabic
-            'ar': 'ar-SA', 'ar-SA': 'ar-SA', 'ar-EG': 'ar-SA', 'ar-AE': 'ar-SA',
-            // Bulgarian
-            'bg': 'bg-BG', 'bg-BG': 'bg-BG',
-            // Catalan
-            'ca': 'ca-ES', 'ca-ES': 'ca-ES',
-            // Czech
-            'cs': 'cs-CZ', 'cs-CZ': 'cs-CZ',
-            // Danish
-            'da': 'da-DK', 'da-DK': 'da-DK',
-            // German
-            'de': 'de-DE', 'de-DE': 'de-DE', 'de-AT': 'de-DE', 'de-CH': 'de-DE',
-            // Greek
-            'el': 'el-GR', 'el-GR': 'el-GR',
-            // English
-            'en': 'en-US', 'en-US': 'en-US', 'en-GB': 'en-US', 'en-CA': 'en-US', 'en-AU': 'en-US',
-            // Spanish
-            'es': 'es-ES', 'es-ES': 'es-ES', 'es-MX': 'es-ES', 'es-AR': 'es-ES',
-            // Persian
-            'fa': 'fa-IR', 'fa-IR': 'fa-IR',
-            // Finnish
-            'fi': 'fi-FI', 'fi-FI': 'fi-FI',
-            // Filipino
-            'fil': 'fil-PH', 'fil-PH': 'fil-PH', 'tl': 'fil-PH',
-            // French
-            'fr': 'fr-FR', 'fr-FR': 'fr-FR', 'fr-CA': 'fr-FR', 'fr-BE': 'fr-FR',
-            // Hebrew
-            'he': 'he-IL', 'he-IL': 'he-IL', 'iw': 'he-IL',
-            // Hindi
-            'hi': 'hi-IN', 'hi-IN': 'hi-IN',
-            // Croatian
-            'hr': 'hr-HR', 'hr-HR': 'hr-HR',
-            // Hungarian
-            'hu': 'hu-HU', 'hu-HU': 'hu-HU',
-            // Indonesian
-            'id': 'id-ID', 'id-ID': 'id-ID',
-            // Italian
-            'it': 'it-IT', 'it-IT': 'it-IT', 'it-CH': 'it-IT',
-            // Japanese
-            'ja': 'ja-JP', 'ja-JP': 'ja-JP',
-            // Korean
-            'ko': 'ko-KR', 'ko-KR': 'ko-KR',
-            // Malay
-            'ms': 'ms-MY', 'ms-MY': 'ms-MY',
-            // Norwegian
-            'nb': 'nb-NO', 'nb-NO': 'nb-NO', 'no': 'nb-NO', 'nn': 'nb-NO',
-            // Dutch
-            'nl': 'nl-NL', 'nl-NL': 'nl-NL', 'nl-BE': 'nl-NL',
-            // Polish
-            'pl': 'pl-PL', 'pl-PL': 'pl-PL',
-            // Portuguese
-            'pt': 'pt-PT', 'pt-PT': 'pt-PT', 'pt-BR': 'pt-PT',
-            // Romanian
-            'ro': 'ro-RO', 'ro-RO': 'ro-RO',
-            // Russian
-            'ru': 'ru-RU', 'ru-RU': 'ru-RU',
-            // Slovak
-            'sk': 'sk-SK', 'sk-SK': 'sk-SK',
-            // Slovenian
-            'sl': 'sl-SI', 'sl-SI': 'sl-SI',
-            // Serbian
-            'sr': 'sr-RS', 'sr-RS': 'sr-RS',
-            // Swedish
-            'sv': 'sv-SE', 'sv-SE': 'sv-SE',
-            // Thai
-            'th': 'th-TH', 'th-TH': 'th-TH',
-            // Turkish
-            'tr': 'tr-TR', 'tr-TR': 'tr-TR',
-            // Ukrainian
-            'uk': 'uk-UA', 'uk-UA': 'uk-UA',
-            // Vietnamese
-            'vi': 'vi-VN', 'vi-VN': 'vi-VN',
-            // Chinese
-            'zh': 'zh-CN', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW'
-        };
-
-        // ========== Helper Functions ==========
-        
-        /**
-         * Get supported language code from browser language
-         */
         function getSupportedLanguage(lang) {
-            // First try exact match
-            if (languageMap[lang]) {
-                return languageMap[lang];
-            }
-            // Then try to match only the main language code
-            const mainLang = lang.split('-')[0];
-            if (languageMap[mainLang]) {
-                return languageMap[mainLang];
-            }
-            // If no match, return English
-            return 'en-US';
+            const map = { 'vi': 'vi-VN', 'en': 'en-US', 'zh': 'zh-CN' };
+            return map[lang.split('-')[0]] || 'vi-VN';
         }
 
-        /**
-         * Change the page language
-         */
         function changeLanguage() {
             const lang = document.getElementById('language').value;
-            
-            // Check if language is valid
-            if (!translations[lang]) {
-                console.warn(`Unsupported language: ${lang}, defaulting to English`);
-                document.getElementById('language').value = 'en-US';
-                return changeLanguage();
-            }
-            
-            // Set page title
             document.title = translations[lang].title;
-            
-            // Update text content
-            document.querySelectorAll('[data-lang]').forEach(element => {
-                const key = element.getAttribute('data-lang');
-                element.textContent = translations[lang][key];
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                el.textContent = translations[lang][el.getAttribute('data-lang')];
             });
-            
-            // Update input values
-            document.querySelectorAll('[data-lang-value]').forEach(element => {
-                const key = element.getAttribute('data-lang-value');
-                element.value = translations[lang][key];
+            document.querySelectorAll('[data-lang-value]').forEach(el => {
+                el.value = translations[lang][el.getAttribute('data-lang-value')];
             });
-            
-            // Update AP list text based on 5G support
-            const apList = document.getElementById('ap_list');
-            if (apList.firstChild) {
-                const selectText = support5G ? translations[lang].select_wifi_5g : translations[lang].select_wifi;
-                apList.firstChild.textContent = selectText;
-            }
-            
-            // Save language preference
             localStorage.setItem('preferred_language', lang);
         }
 
-        // ========== Wi-Fi List Management ==========
-        
-        /**
-         * Render saved Wi-Fi list
-         */
-        function renderSavedList(data) {
-            const savedListContainer = document.getElementById('saved_list_container');
-            const savedList = document.getElementById('saved_list');
-            savedList.innerHTML = '';
-            
-            data.forEach((ssid, index) => {
-                const li = document.createElement('li');
-                let html = `<span>${ssid}</span>`;
-                
-                // Only add priority and delete buttons after the first item
-                if (index > 0) {
-                    html += ` <span>
-                        <button type="button" onclick="setDefaultItem(this, ${index})">⬆️</button>
-                        <button type="button" onclick="deleteItem(this, ${index})">❌</button>
-                    </span>`;
+        function switchTab(name) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(name + '-tab').classList.add('active');
+            document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        async function loadSavedList() {
+            try {
+                const res = await fetch('/saved/list');
+                const data = await res.json();
+                const container = document.getElementById('saved_list');
+                const section = document.getElementById('saved_list_container');
+                if (data.length > 0) {
+                    section.style.display = 'block';
+                    container.innerHTML = data.map((ap, i) => `
+                        <div class="saved-item">
+                            <span class="saved-ssid">${typeof ap === 'string' ? ap : (ap.ssid || '')}</span>
+                            <button class="btn-delete" onclick="deleteSaved(${i})">Xóa</button>
+                        </div>
+                    `).join('');
                 } else {
-                    html += ` <span><button type="button" onclick="deleteItem(this, ${index})">❌</button></span>`;
+                    section.style.display = 'none';
                 }
-                
-                li.innerHTML = html;
-                savedList.appendChild(li);
-            });
-            
-            // Show/hide container based on whether there are saved networks
-            savedListContainer.style.display = data.length > 0 ? 'block' : 'none';
+            } catch(e) {}
         }
 
-        /**
-         * Delete saved Wi-Fi network
-         */
-        function deleteItem(item, index) {
-            item.disabled = true;
-            fetch('/saved/delete?index=' + index)
-                .then(response => response.json())
-                .then(data => {
-                    loadSavedList();
-                });
+        async function deleteSaved(i) {
+            await fetch(`/saved/delete?index=${i}`);
+            loadSavedList();
         }
 
-        /**
-         * Set default Wi-Fi network (move to top)
-         */
-        function setDefaultItem(item, index) {
-            item.disabled = true;
-            fetch('/saved/set_default?index=' + index)
-                .then(response => response.json())
-                .then(data => {
-                    loadSavedList();
-                });
-        }
-
-        /**
-         * Load saved Wi-Fi list from server
-         */
-        function loadSavedList() {
-            fetch('/saved/list')
-                .then(response => response.json())
-                .then(data => {
-                    renderSavedList(data);
-                });
-        }
-
-        /**
-         * Load available Wi-Fi networks
-         */
-        function loadAPList() {
-            if (button.disabled) {
-                return;
-            }
-
+        async function loadAPList() {
             const lang = document.getElementById('language').value;
-            const apList = document.getElementById('ap_list');
-
-            // Check if AP list already has content
-            const hasExistingAPs = apList.querySelector('a') !== null;
-
-            // Only show scanning text if there's no existing AP list
-            if (!hasExistingAPs) {
-                apList.innerHTML = '<p class="scanning">' + translations[lang].scanning + '</p>';
-            }
-
-            fetch('/scan')
-                .then(response => response.json())
-                .then(data => {
-                    // Update global 5G support status
-                    support5G = data.support_5g;
-                    
-                    // Use select_wifi_5g if 5G is supported, otherwise use select_wifi
-                    const selectText = support5G ? translations[lang].select_wifi_5g : translations[lang].select_wifi;
-                    apList.innerHTML = '<p>' + selectText + '</p>';
-                    
-                    // Iterate through available APs
-                    data.aps.forEach(ap => {
-                        const link = document.createElement('a');
-                        link.href = '#';
-                        link.textContent = ap.ssid + ' (' + ap.rssi + ' dBm)';
-                        
-                        // Add lock icon for secured networks
-                        if (ap.authmode === 0) {
-                            link.textContent += ' 🌐';
-                        } else {
-                            link.textContent += ' 🔒';
-                        }
-                        
-                        link.addEventListener('click', event => {
-                            event.preventDefault();
-                            ssid.value = ap.ssid;
-                            ssid.setAttribute('readonly', '');
-                            ssid.blur();
-                        });
-                        
-                        apList.appendChild(link);
-                    });
-                    
-                    // Refresh AP list every 5 seconds
-                    setTimeout(loadAPList, 5000);
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    // On error, try again after 5 seconds
-                    setTimeout(loadAPList, 5000);
+            const list = document.getElementById('ap_list');
+            if (list.innerHTML === '') list.innerHTML = `<div class="scanning">${translations[lang].scanning}</div>`;
+            
+            try {
+                const res = await fetch('/scan');
+                const data = await res.json();
+                support5G = data.support_5g;
+                list.innerHTML = `<label style="margin-bottom:14px; color:#1e293b;">${support5G ? translations[lang].select_wifi_5g : translations[lang].select_wifi}</label>`;
+                data.aps.forEach(ap => {
+                    const item = document.createElement('div');
+                    item.className = 'ap-item';
+                    item.innerHTML = `
+                        <div class="ap-info">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B84FE" stroke-width="2.5">
+                                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                                <circle cx="12" cy="20" r="1" fill="#1B84FE"></circle>
+                            </svg>
+                            <span class="ap-ssid">${ap.ssid}</span>
+                        </div>
+                        <span class="ap-signal">${ap.rssi} dBm ${ap.authmode === 0 ? '' : '🔒'}</span>
+                    `;
+                    item.onclick = () => {
+                        ssid.value = ap.ssid;
+                        document.getElementById('password').focus();
+                    };
+                    list.appendChild(item);
                 });
+                setTimeout(loadAPList, 10000);
+            } catch(e) { setTimeout(loadAPList, 5000); }
         }
 
-        // ========== Form Submission ==========
-        
-        /**
-         * Submit Wi-Fi connection form
-         */
-        async function submitForm(event) {
-            event.preventDefault();
-            button.disabled = true;
-            error.textContent = '';
-
-            // Show loading animation
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            loadingOverlay.classList.add('show');
-
-            const payload = {
-                ssid: ssid.value,
-                password: document.getElementById('password').value
-            };
-
+        async function submitForm(e) {
+            e.preventDefault();
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.add('show');
             try {
-                const response = await fetch('/submit', {
+                const res = await fetch('/submit', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ssid: ssid.value, password: document.getElementById('password').value})
                 });
-
-                const data = await response.json();
-                if (!data.success) {
-                    throw new Error(data.error || 'Connection failed');
-                }
-
-                // Connection successful, redirect to done page with localized copy.
-                button.disabled = false;
-                const lang = document.getElementById('language').value;
-                const successMessage = (translations[lang] && translations[lang].config_success) ||
-                    translations['en-US'].config_success;
-                const doneUrl = new URL('/done.html', window.location.href);
-                doneUrl.searchParams.set('lang', lang);
-                doneUrl.searchParams.set('message', successMessage);
-                window.location.href = doneUrl.pathname + doneUrl.search;
-            } catch (err) {
-                // Hide loading animation on error
-                loadingOverlay.classList.remove('show');
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+                window.location.href = '/done.html';
+            } catch(err) {
+                loading.classList.remove('show');
                 error.textContent = err.message;
-                button.disabled = false;
             }
         }
 
-        /**
-         * Submit advanced configuration form
-         */
-        async function submitAdvancedForm(event) {
-            event.preventDefault();
-            const advancedButton = document.getElementById('advanced_button');
-            const advancedError = document.getElementById('advanced_error');
-            advancedButton.disabled = true;
-            advancedError.textContent = '';
-
-            const config = {
-                ota_url: document.getElementById('ota_url').value,
-                max_tx_power: parseInt(document.getElementById('max_tx_power').value),
-                remember_bssid: document.getElementById('remember_bssid').checked,
-                sleep_mode: document.getElementById('sleep_mode').checked
-            };
-
+        async function submitAdvancedForm(e) {
+            e.preventDefault();
             try {
-                const response = await fetch('/advanced/submit', {
+                const res = await fetch('/advanced/submit', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(config)
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        ota_url: document.getElementById('ota_url').value,
+                        max_tx_power: parseInt(document.getElementById('max_tx_power').value),
+                        remember_bssid: document.getElementById('remember_bssid').checked,
+                        sleep_mode: document.getElementById('sleep_mode').checked
+                    })
                 });
-
-                const data = await response.json();
-                if (!data.success) {
-                    throw new Error(data.error || 'Save failed');
-                }
-
-                advancedButton.disabled = false;
-                showToast('Configuration saved');
-            } catch (err) {
-                advancedError.textContent = err.message;
-                advancedButton.disabled = false;
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+                showToast('Đã lưu cấu hình thành công');
+            } catch(err) {
+                document.getElementById('advanced_error').textContent = err.message;
             }
         }
 
-        // ========== UI Functions ==========
-        
-        /**
-         * Switch between tabs
-         */
-        function switchTab(tabName) {
-            // Hide all tab contents
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            
-            // Remove active class from all tabs
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Show selected tab content
-            document.getElementById(tabName + '-tab').classList.add('active');
-            
-            // Activate selected tab
-            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
-        }
-
-        /**
-         * Show toast notification
-         */
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
-
-        /**
-         * Load advanced configuration from server
-         */
         async function loadAdvancedConfig() {
             try {
-                const response = await fetch('/advanced/config');
-                const data = await response.json();
-                
-                document.getElementById('ota_url_row').style.display =
-                    data.show_ota_config ? 'block' : 'none';
-                document.getElementById('sleep_config_row').style.display =
-                    data.show_sleep_config ? 'flex' : 'none';
-                if (data.ota_url) {
-                    document.getElementById('ota_url').value = data.ota_url;
-                }
-                if (data.max_tx_power) {
-                    document.getElementById('max_tx_power').value = data.max_tx_power;
-                }
-                if (data.remember_bssid !== undefined) {
-                    document.getElementById('remember_bssid').checked = data.remember_bssid;
-                }
-                if (data.sleep_mode !== undefined) {
-                    document.getElementById('sleep_mode').checked = data.sleep_mode;
-                }
-            } catch (error) {
-                console.error('Error loading advanced config:', error);
+                const res = await fetch('/advanced/config');
+                const data = await res.json();
+                document.getElementById('ota_url_row').style.display = data.show_ota_config ? 'block' : 'none';
+                document.getElementById('sleep_config_row').style.display = data.show_sleep_config ? 'flex' : 'none';
+                if (data.ota_url) document.getElementById('ota_url').value = data.ota_url;
+                if (data.max_tx_power) document.getElementById('max_tx_power').value = data.max_tx_power;
+                document.getElementById('remember_bssid').checked = !!data.remember_bssid;
+                document.getElementById('sleep_mode').checked = !!data.sleep_mode;
+            } catch(e) {}
+        }
+
+        function clearOtaUrl() { document.getElementById('ota_url').value = ''; }
+
+        function togglePassword() {
+            const pwInput = document.getElementById('password');
+            const svg = document.getElementById('eye-toggle');
+            if (pwInput.type === 'password') {
+                pwInput.type = 'text';
+                svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>';
+            } else {
+                pwInput.type = 'password';
+                svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
             }
         }
 
-        /**
-         * Clear OTA URL input field
-         */
-        function clearOtaUrl() {
-            document.getElementById('ota_url').value = '';
-        }
-
-        // ========== Initialization ==========
-        
-        /**
-         * Initialize page on DOM load
-         */
         document.addEventListener('DOMContentLoaded', () => {
-            // Get language setting from URL parameters
-            const urlParams = new URLSearchParams(window.location.search);
-            const langParam = urlParams.get('lang');
-            
-            // Get browser language
             const browserLang = navigator.language || navigator.userLanguage;
-            
-            // Priority: URL parameter > local storage > browser language setting
-            const savedLang = langParam || 
-                             localStorage.getItem('preferred_language') || 
-                             getSupportedLanguage(browserLang);
-            
-            document.getElementById('language').value = savedLang;
+            const lang = localStorage.getItem('preferred_language') || getSupportedLanguage(browserLang);
+            document.getElementById('language').value = lang;
             changeLanguage();
             loadSavedList();
             loadAPList();
             loadAdvancedConfig();
-        });
-
-        /**
-         * Handle browser back button
-         */
-        window.addEventListener('pageshow', (event) => {
-            if (event.persisted) {
-                loadSavedList();
-            }
-        });
-
-        /**
-         * SSID input focus handling.
-         * The field stays readonly so the captive-portal webview cannot auto-focus it
-         * and show the on-screen keyboard before the user does anything. We only lift
-         * readonly when the user directly taps the SSID field; selecting an AP or a
-         * scan refresh must not move focus back to SSID.
-         */
-        let allowSsidFocus = false;
-        function isSsidInteraction(event) {
-            const target = event.target;
-            return target === ssid || (target.closest && target.closest('label[for="ssid"]'));
-        }
-        ['touchstart', 'mousedown', 'pointerdown'].forEach(eventName => {
-            document.addEventListener(eventName, event => {
-                allowSsidFocus = isSsidInteraction(event);
-                if (allowSsidFocus) {
-                    ssid.removeAttribute('readonly');
-                }
-            }, { capture: true });
-        });
-        ssid.addEventListener('focus', () => {
-            if (!allowSsidFocus) {
-                // Reject auto focus from captive-portal webviews or AP list refreshes.
-                ssid.blur();
-                return;
-            }
-            ssid.removeAttribute('readonly');
-        });
-        ssid.addEventListener('blur', () => {
-            allowSsidFocus = false;
-            ssid.setAttribute('readonly', '');
         });
     </script>
 </body>
