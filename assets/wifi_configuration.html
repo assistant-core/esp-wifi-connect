@@ -1,49 +1,53 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi-VN">
 <head>
-    <title>Network Configuration</title>
+    <title>Assistant Core - Cài đặt Wi-Fi</title>
     <meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="referrer no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <style type="text/css">
-        /* ========== Design Tokens ========== */
+        /* ========== Design Tokens (Assistant Core, DESIGN.md) ========== */
         :root {
             color-scheme: light dark;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --accent-soft: rgba(37, 99, 235, 0.10);
-            --bg-grad-1: #eef2ff;
-            --bg-grad-2: #e0f2fe;
+            --accent: #1E5EE6;
+            --accent-hover: #1A4FCC;
+            --accent-fg: #ffffff;
+            --accent-soft: rgba(30, 94, 230, 0.10);
+            --bg-grad-1: #EFF7FF;
+            --bg-grad-2: #DCEEFF;
+            --bg-grad-3: #FFF7ED;
             --surface: #ffffff;
-            --surface-muted: #f5f7fb;
-            --border: #e2e8f0;
-            --border-strong: #cbd5e1;
-            --text: #0f172a;
-            --text-muted: #64748b;
-            --danger: #dc2626;
-            --success: #15803d;
-            --radius: 14px;
-            --radius-sm: 10px;
-            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+            --surface-muted: #F1F5F9;
+            --border: #E2E8F0;
+            --border-strong: #8291A6;
+            --text: #0F172A;
+            --text-muted: #475569;
+            --danger: #DC2626;
+            --success: #047857;
+            --radius: 16px;
+            --radius-sm: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --accent: #60a5fa;
-                --accent-hover: #93c5fd;
-                --accent-soft: rgba(96, 165, 250, 0.16);
-                --bg-grad-1: #0b1220;
-                --bg-grad-2: #111827;
-                --surface: #1e293b;
-                --surface-muted: #18233a;
-                --border: #334155;
-                --border-strong: #475569;
-                --text: #e2e8f0;
-                --text-muted: #94a3b8;
-                --danger: #f87171;
-                --success: #4ade80;
-                --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+                --accent: #3B82F6;
+                --accent-hover: #60A5FA;
+                --accent-fg: #0B1120;
+                --accent-soft: rgba(59, 130, 246, 0.16);
+                --bg-grad-1: #0B1120;
+                --bg-grad-2: #082844;
+                --bg-grad-3: #1C1917;
+                --surface: #111827;
+                --surface-muted: #1E293B;
+                --border: #293548;
+                --border-strong: #64748B;
+                --text: #F1F5F9;
+                --text-muted: #94A3B8;
+                --danger: #EF4444;
+                --success: #10B981;
+                --shadow: none;
             }
         }
 
@@ -54,7 +58,7 @@
             background-color: var(--bg-grad-2);
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
             margin: 0;
             padding: 12px 16px 32px;
             padding-top: max(12px, env(safe-area-inset-top));
@@ -62,7 +66,7 @@
             padding-bottom: max(32px, env(safe-area-inset-bottom));
             padding-left: max(16px, env(safe-area-inset-left));
             color: var(--text);
-            background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+            background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2) 50%, var(--bg-grad-3));
             background-color: var(--bg-grad-2);
             background-attachment: fixed;
             -webkit-font-smoothing: antialiased;
@@ -83,18 +87,21 @@
             margin: 0 4px 10px;
         }
         .app-header .logo {
-            width: 32px;
-            height: 32px;
-            flex: none;
             display: flex;
             align-items: center;
-            justify-content: center;
-            border-radius: 9px;
-            background: var(--accent);
-            color: #fff;
-            box-shadow: var(--shadow);
+            gap: 8px;
+            flex: none;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text);
         }
-        .app-header .logo svg { width: 19px; height: 19px; }
+        .app-header .logo svg { width: 32px; height: 32px; flex: none; }
+        @media (max-width: 359px) {
+            .app-header .logo-name { display: none; }
+            body { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+            .tab-content { padding: 16px; }
+        }
 
         /* ========== Card ========== */
         .card {
@@ -129,10 +136,10 @@
         select {
             width: 100%;
             padding: 11px 12px;
-            font-size: 15px;
+            font-size: 16px;
             color: var(--text);
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
             border-radius: var(--radius-sm);
             outline: none;
             transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
@@ -160,16 +167,18 @@
         input[type="submit"] {
             width: 100%;
             background: var(--accent);
-            color: #fff;
+            color: var(--accent-fg);
             border: none;
             border-radius: var(--radius-sm);
-            padding: 13px;
-            font-size: 15px;
+            min-height: 44px;
+            padding: 12px;
+            font-size: 16px;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.15s, transform 0.05s;
         }
-        input[type="submit"]:hover { background: var(--accent-hover); }
+        input[type="submit"]:hover { background: var(--accent-hover); box-shadow: 0 0 20px rgba(30, 94, 230, 0.25); }
+        input[type="submit"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         input[type="submit"]:active { transform: translateY(1px); }
         input[type="submit"]:disabled {
             background: var(--border-strong);
@@ -222,15 +231,19 @@
             padding: 10px 14px;
             cursor: pointer;
             text-align: center;
+            min-height: 40px;
+            font-family: inherit;
             font-size: 14px;
             font-weight: 600;
+            line-height: 1.3;
             color: var(--text-muted);
             border: none;
-            border-radius: 9px;
+            border-radius: 10px;
             background: transparent;
             transition: background 0.15s, color 0.15s, box-shadow 0.15s;
         }
         .tab:hover { color: var(--text); }
+        .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .tab.active {
             background: var(--surface);
             color: var(--accent);
@@ -260,30 +273,52 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 5px 12px;
+            min-height: 48px;
+            padding: 4px 12px;
             background: var(--surface-muted);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
-            font-size: 13px;
+            font-size: 14px;
         }
         #saved_list li > span:first-child {
             font-weight: 500;
+            line-height: 1.4;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        #saved_list li button {
+        #saved_list li > span:last-child { display: flex; flex: none; gap: 2px; margin-inline-end: -8px; }
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
             border: none;
+            border-radius: 10px;
             background: transparent;
+            color: var(--text-muted);
             cursor: pointer;
-            font-size: 14px;
-            line-height: 1;
-            padding: 5px;
-            border-radius: 8px;
-            transition: background 0.15s;
+            transition: background 0.15s, color 0.15s;
         }
-        #saved_list li button:hover { background: var(--accent-soft); }
-        #saved_list li button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .icon-button svg { width: 18px; height: 18px; }
+        .icon-button:hover { background: var(--accent-soft); color: var(--accent); }
+        .icon-button.danger:hover { background: rgba(220, 38, 38, 0.10); color: var(--danger); }
+        .icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .icon-button[aria-pressed="true"] { color: var(--accent); }
+
+        /* ========== Password Field ========== */
+        .password-field { position: relative; }
+        .password-field input[type="password"],
+        .password-field input[type="text"] { padding-inline-end: 48px; }
+        .password-field .icon-button {
+            position: absolute;
+            top: 50%;
+            inset-inline-end: 2px;
+            transform: translateY(-50%);
+        }
 
         /* ========== AP List Styles ========== */
         #ap_list {
@@ -319,10 +354,11 @@
             justify-content: space-between;
             gap: 10px;
             margin-top: 6px;
-            padding: 7px 12px;
+            min-height: 44px;
+            padding: 8px 12px;
             color: var(--text);
             text-decoration: none;
-            font-size: 13px;
+            font-size: 14px;
             background: var(--surface-muted);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
@@ -333,7 +369,12 @@
             background: var(--accent-soft);
             text-decoration: none;
         }
+        #ap_list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        #ap_list a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+        .ap-lock { display: inline-flex; color: var(--text-muted); }
+        .ap-lock svg { width: 14px; height: 14px; }
         .ap-name {
+            line-height: 1.4;
             min-width: 0;
             flex: 1;
             overflow: hidden;
@@ -362,11 +403,11 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            min-height: 64px;
+            min-height: 56px;
             padding: 14px 2px;
             color: var(--text);
-            font-size: 18px;
-            font-weight: 650;
+            font-size: 16px;
+            font-weight: 600;
             line-height: 1.3;
             list-style: none;
             cursor: pointer;
@@ -410,9 +451,9 @@
             width: 100%;
             min-height: 44px;
             padding: 10px 12px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
             border-radius: var(--radius-sm);
-            background-color: var(--surface-muted);
+            background-color: var(--surface);
             color: var(--text);
             font: inherit;
             font-size: 16px;
@@ -584,13 +625,14 @@
     <div class="page">
     <!-- Header -->
     <header class="app-header">
-        <span class="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
-                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
-                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
-                <line x1="12" y1="20" x2="12.01" y2="20"/>
+        <span class="logo">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path fill="#1B84FE" d="M9.5 1A2.5 2.5 0 0 1 12 3.5V9h8V3.5a2.5 2.5 0 0 1 5 0V9h1.5A3.5 3.5 0 0 1 30 12.5V17c0 5-3.2 8.3-7.2 10-1.2.5-1.8 1.3-2.1 2.4a2.2 2.2 0 0 1-2.1 1.6h-5.2a2.2 2.2 0 0 1-2.1-1.6c-.3-1.1-.9-1.9-2.1-2.4C5.2 25.3 2 22 2 17v-4.5A3.5 3.5 0 0 1 5.5 9H7V3.5A2.5 2.5 0 0 1 9.5 1z"/>
+                <circle cx="10.8" cy="15.5" r="2.5" fill="#023166"/>
+                <circle cx="21.2" cy="15.5" r="2.5" fill="#023166"/>
+                <path d="M12.8 20.8c2 1.7 4.4 1.7 6.4 0" fill="none" stroke="#023166" stroke-width="1.9" stroke-linecap="round"/>
             </svg>
+            <span class="logo-name">Assistant Core</span>
         </span>
         <!-- Language switcher -->
         <div class="language-switch">
@@ -645,8 +687,8 @@
     <div class="card">
     <!-- Tabs -->
     <div class="tabs">
-        <div class="tab active" onclick="switchTab('wifi')" data-lang="wifi_tab">Wi-Fi Config</div>
-        <div class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">Advanced</div>
+        <button type="button" class="tab active" onclick="switchTab('wifi')" data-lang="wifi_tab">Wi-Fi Config</button>
+        <button type="button" class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">Advanced</button>
     </div>
 
     <!-- Wi-Fi Configuration Tab -->
@@ -670,7 +712,12 @@
                 </p>
                 <p>
                     <label for="password" data-lang="password">Password:</label>
-                    <input type="password" id="password" name="password" autocomplete="off" dir="auto">
+                    <span class="password-field">
+                        <input type="password" id="password" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" dir="auto">
+                        <button type="button" class="icon-button" id="password_toggle" aria-pressed="false" aria-controls="password" data-lang-aria-label="show_password" aria-label="Show password" onclick="togglePassword()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </span>
                 </p>
                 <p>
                     <input type="submit" value="Connect" id="button" data-lang-value="connect">
@@ -724,7 +771,12 @@
                 config_success: 'تم التكوين بنجاح!',
                 save_failed: 'تعذّر الحفظ. حاول مجددًا.',
                 connection_failed: 'تعذّر الاتصال بشبكة Wi-Fi. تحقّق من الاسم وكلمة المرور.',
-                invalid_ssid: 'يجب ألا يتجاوز اسم Wi-Fi ‏32 بايت.'
+                invalid_ssid: 'يجب ألا يتجاوز اسم Wi-Fi ‏32 بايت.',
+                show_password: 'إظهار كلمة المرور',
+                set_default_wifi: 'تعيين كافتراضية',
+                delete_wifi: 'حذف',
+                wifi_open: 'شبكة مفتوحة',
+                wifi_secured: 'شبكة محمية'
             },
             'bg-BG': {
                 title: 'Конфигурация на мрежата',
@@ -748,7 +800,12 @@
                 config_success: 'Конфигурацията е успешна!',
                 save_failed: 'Запазването е неуспешно. Опитайте отново.',
                 connection_failed: 'Няма връзка с Wi-Fi. Проверете името и паролата.',
-                invalid_ssid: 'Името на Wi-Fi може да е до 32 байта.'
+                invalid_ssid: 'Името на Wi-Fi може да е до 32 байта.',
+                show_password: 'Покажи паролата',
+                set_default_wifi: 'Задай по подразбиране',
+                delete_wifi: 'Изтрий',
+                wifi_open: 'Отворена мрежа',
+                wifi_secured: 'Защитена мрежа'
             },
             'ca-ES': {
                 title: 'Configuració de xarxa',
@@ -772,7 +829,12 @@
                 config_success: 'Configuració completada correctament!',
                 save_failed: 'No s\'ha pogut desar. Torna-ho a provar.',
                 connection_failed: 'No s\'ha pogut connectar al Wi-Fi. Comprova el nom i la contrasenya.',
-                invalid_ssid: 'El nom del Wi-Fi pot tenir com a màxim 32 bytes.'
+                invalid_ssid: 'El nom del Wi-Fi pot tenir com a màxim 32 bytes.',
+                show_password: 'Mostra la contrasenya',
+                set_default_wifi: 'Estableix com a predeterminada',
+                delete_wifi: 'Suprimeix',
+                wifi_open: 'Xarxa oberta',
+                wifi_secured: 'Xarxa protegida'
             },
             'cs-CZ': {
                 title: 'Konfigurace sítě',
@@ -796,7 +858,12 @@
                 config_success: 'Konfigurace byla úspěšná!',
                 save_failed: 'Uložení se nezdařilo. Zkuste to znovu.',
                 connection_failed: 'Připojení k Wi-Fi se nezdařilo. Zkontrolujte název a heslo.',
-                invalid_ssid: 'Název Wi-Fi může mít nejvýše 32 bajtů.'
+                invalid_ssid: 'Název Wi-Fi může mít nejvýše 32 bajtů.',
+                show_password: 'Zobrazit heslo',
+                set_default_wifi: 'Nastavit jako výchozí',
+                delete_wifi: 'Smazat',
+                wifi_open: 'Otevřená síť',
+                wifi_secured: 'Zabezpečená síť'
             },
             'da-DK': {
                 title: 'Netværkskonfiguration',
@@ -820,7 +887,12 @@
                 config_success: 'Konfigurationen lykkedes!',
                 save_failed: 'Kunne ikke gemme. Prøv igen.',
                 connection_failed: 'Kunne ikke oprette Wi-Fi-forbindelse. Kontrollér navn og adgangskode.',
-                invalid_ssid: 'Wi-Fi-navnet må højst fylde 32 byte.'
+                invalid_ssid: 'Wi-Fi-navnet må højst fylde 32 byte.',
+                show_password: 'Vis adgangskode',
+                set_default_wifi: 'Angiv som standard',
+                delete_wifi: 'Slet',
+                wifi_open: 'Åbent netværk',
+                wifi_secured: 'Sikret netværk'
             },
             'de-DE': {
                 title: 'Netzwerk-Konfiguration',
@@ -844,7 +916,12 @@
                 config_success: 'Konfiguration erfolgreich!',
                 save_failed: 'Speichern fehlgeschlagen. Erneut versuchen.',
                 connection_failed: 'WLAN-Verbindung fehlgeschlagen. Name und Passwort prüfen.',
-                invalid_ssid: 'Der WLAN-Name darf maximal 32 Byte lang sein.'
+                invalid_ssid: 'Der WLAN-Name darf maximal 32 Byte lang sein.',
+                show_password: 'Passwort anzeigen',
+                set_default_wifi: 'Als Standard festlegen',
+                delete_wifi: 'Löschen',
+                wifi_open: 'Offenes Netzwerk',
+                wifi_secured: 'Gesichertes Netzwerk'
             },
             'el-GR': {
                 title: 'Διαμόρφωση δικτύου',
@@ -868,7 +945,12 @@
                 config_success: 'Η διαμόρφωση ολοκληρώθηκε με επιτυχία!',
                 save_failed: 'Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.',
                 connection_failed: 'Η σύνδεση Wi-Fi απέτυχε. Ελέγξτε το όνομα και τον κωδικό.',
-                invalid_ssid: 'Το όνομα Wi-Fi μπορεί να έχει έως 32 byte.'
+                invalid_ssid: 'Το όνομα Wi-Fi μπορεί να έχει έως 32 byte.',
+                show_password: 'Εμφάνιση κωδικού',
+                set_default_wifi: 'Ορισμός ως προεπιλογή',
+                delete_wifi: 'Διαγραφή',
+                wifi_open: 'Ανοιχτό δίκτυο',
+                wifi_secured: 'Ασφαλές δίκτυο'
             },
             'en-US': {
                 title: 'Network Configuration',
@@ -892,7 +974,12 @@
                 config_success: 'Configuration successful!',
                 save_failed: 'Could not save. Try again.',
                 connection_failed: 'Could not connect to Wi-Fi. Check the name and password.',
-                invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.'
+                invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.',
+                show_password: 'Show password',
+                set_default_wifi: 'Set as default',
+                delete_wifi: 'Delete',
+                wifi_open: 'Open network',
+                wifi_secured: 'Secured network'
             },
             'es-ES': {
                 title: 'Configuración de red',
@@ -916,7 +1003,12 @@
                 config_success: '¡Configuración exitosa!',
                 save_failed: 'No se ha podido guardar. Inténtalo de nuevo.',
                 connection_failed: 'No se ha podido conectar al Wi-Fi. Comprueba el nombre y la contraseña.',
-                invalid_ssid: 'El nombre de Wi-Fi puede tener como máximo 32 bytes.'
+                invalid_ssid: 'El nombre de Wi-Fi puede tener como máximo 32 bytes.',
+                show_password: 'Mostrar contraseña',
+                set_default_wifi: 'Establecer como predeterminada',
+                delete_wifi: 'Eliminar',
+                wifi_open: 'Red abierta',
+                wifi_secured: 'Red protegida'
             },
             'fa-IR': {
                 title: 'پیکربندی شبکه',
@@ -940,7 +1032,12 @@
                 config_success: 'پیکربندی با موفقیت انجام شد!',
                 save_failed: 'ذخیره نشد. دوباره تلاش کنید.',
                 connection_failed: 'اتصال به Wi-Fi برقرار نشد. نام و گذرواژه را بررسی کنید.',
-                invalid_ssid: 'نام Wi-Fi باید حداکثر 32 بایت باشد.'
+                invalid_ssid: 'نام Wi-Fi باید حداکثر 32 بایت باشد.',
+                show_password: 'نمایش رمز عبور',
+                set_default_wifi: 'تنظیم به‌عنوان پیش‌فرض',
+                delete_wifi: 'حذف',
+                wifi_open: 'شبکه باز',
+                wifi_secured: 'شبکه امن'
             },
             'fi-FI': {
                 title: 'Verkon määritys',
@@ -964,7 +1061,12 @@
                 config_success: 'Määritys onnistui!',
                 save_failed: 'Tallennus epäonnistui. Yritä uudelleen.',
                 connection_failed: 'Wi-Fi-yhteys epäonnistui. Tarkista nimi ja salasana.',
-                invalid_ssid: 'Wi-Fi-verkon nimi saa olla enintään 32 tavua.'
+                invalid_ssid: 'Wi-Fi-verkon nimi saa olla enintään 32 tavua.',
+                show_password: 'Näytä salasana',
+                set_default_wifi: 'Aseta oletukseksi',
+                delete_wifi: 'Poista',
+                wifi_open: 'Avoin verkko',
+                wifi_secured: 'Suojattu verkko'
             },
             'fil-PH': {
                 title: 'Pagsasaayos ng Network',
@@ -988,7 +1090,12 @@
                 config_success: 'Matagumpay ang configuration!',
                 save_failed: 'Hindi na-save. Subukang muli.',
                 connection_failed: 'Hindi makakonekta sa Wi-Fi. Suriin ang pangalan at password.',
-                invalid_ssid: 'Hindi dapat lumampas sa 32 byte ang pangalan ng Wi-Fi.'
+                invalid_ssid: 'Hindi dapat lumampas sa 32 byte ang pangalan ng Wi-Fi.',
+                show_password: 'Ipakita ang password',
+                set_default_wifi: 'Gawing default',
+                delete_wifi: 'Burahin',
+                wifi_open: 'Bukas na network',
+                wifi_secured: 'Secured na network'
             },
             'fr-FR': {
                 title: 'Configuration réseau',
@@ -1012,7 +1119,12 @@
                 config_success: 'Configuration réussie !',
                 save_failed: 'Échec de l\'enregistrement. Réessayez.',
                 connection_failed: 'Connexion Wi-Fi impossible. Vérifiez le nom et le mot de passe.',
-                invalid_ssid: 'Le nom du Wi-Fi ne doit pas dépasser 32 octets.'
+                invalid_ssid: 'Le nom du Wi-Fi ne doit pas dépasser 32 octets.',
+                show_password: 'Afficher le mot de passe',
+                set_default_wifi: 'Définir par défaut',
+                delete_wifi: 'Supprimer',
+                wifi_open: 'Réseau ouvert',
+                wifi_secured: 'Réseau sécurisé'
             },
             'he-IL': {
                 title: 'הגדרות רשת',
@@ -1036,7 +1148,12 @@
                 config_success: 'ההגדרה הושלמה בהצלחה!',
                 save_failed: 'השמירה נכשלה. נסו שוב.',
                 connection_failed: 'החיבור ל־Wi-Fi נכשל. בדקו את שם הרשת והסיסמה.',
-                invalid_ssid: 'שם רשת ה־Wi-Fi מוגבל ל־32 בתים.'
+                invalid_ssid: 'שם רשת ה־Wi-Fi מוגבל ל־32 בתים.',
+                show_password: 'הצגת סיסמה',
+                set_default_wifi: 'הגדרה כברירת מחדל',
+                delete_wifi: 'מחיקה',
+                wifi_open: 'רשת פתוחה',
+                wifi_secured: 'רשת מאובטחת'
             },
             'hi-IN': {
                 title: 'नेटवर्क कॉन्फ़िगरेशन',
@@ -1060,7 +1177,12 @@
                 config_success: 'कॉन्फ़िगरेशन सफल!',
                 save_failed: 'सहेजा नहीं जा सका। फिर कोशिश करें।',
                 connection_failed: 'Wi-Fi से कनेक्ट नहीं हो सका। नाम और पासवर्ड जाँचें।',
-                invalid_ssid: 'Wi-Fi का नाम अधिकतम 32 बाइट का होना चाहिए।'
+                invalid_ssid: 'Wi-Fi का नाम अधिकतम 32 बाइट का होना चाहिए।',
+                show_password: 'पासवर्ड दिखाएँ',
+                set_default_wifi: 'डिफ़ॉल्ट बनाएँ',
+                delete_wifi: 'हटाएँ',
+                wifi_open: 'खुला नेटवर्क',
+                wifi_secured: 'सुरक्षित नेटवर्क'
             },
             'hr-HR': {
                 title: 'Konfiguracija mreže',
@@ -1084,7 +1206,12 @@
                 config_success: 'Konfiguracija uspješna!',
                 save_failed: 'Spremanje nije uspjelo. Pokušajte ponovno.',
                 connection_failed: 'Povezivanje s Wi-Fi mrežom nije uspjelo. Provjerite naziv i lozinku.',
-                invalid_ssid: 'Naziv Wi-Fi mreže može imati najviše 32 bajta.'
+                invalid_ssid: 'Naziv Wi-Fi mreže može imati najviše 32 bajta.',
+                show_password: 'Prikaži lozinku',
+                set_default_wifi: 'Postavi kao zadano',
+                delete_wifi: 'Izbriši',
+                wifi_open: 'Otvorena mreža',
+                wifi_secured: 'Zaštićena mreža'
             },
             'hu-HU': {
                 title: 'Hálózati konfiguráció',
@@ -1108,7 +1235,12 @@
                 config_success: 'Sikeres konfiguráció!',
                 save_failed: 'A mentés sikertelen. Próbálja újra.',
                 connection_failed: 'A Wi-Fi-kapcsolat sikertelen. Ellenőrizze a nevet és a jelszót.',
-                invalid_ssid: 'A Wi-Fi-hálózat neve legfeljebb 32 bájt lehet.'
+                invalid_ssid: 'A Wi-Fi-hálózat neve legfeljebb 32 bájt lehet.',
+                show_password: 'Jelszó megjelenítése',
+                set_default_wifi: 'Beállítás alapértelmezettként',
+                delete_wifi: 'Törlés',
+                wifi_open: 'Nyílt hálózat',
+                wifi_secured: 'Védett hálózat'
             },
             'id-ID': {
                 title: 'Konfigurasi Jaringan',
@@ -1132,7 +1264,12 @@
                 config_success: 'Konfigurasi berhasil!',
                 save_failed: 'Gagal menyimpan. Coba lagi.',
                 connection_failed: 'Gagal terhubung ke Wi-Fi. Periksa nama dan kata sandi.',
-                invalid_ssid: 'Nama Wi-Fi maksimal 32 byte.'
+                invalid_ssid: 'Nama Wi-Fi maksimal 32 byte.',
+                show_password: 'Tampilkan kata sandi',
+                set_default_wifi: 'Jadikan default',
+                delete_wifi: 'Hapus',
+                wifi_open: 'Jaringan terbuka',
+                wifi_secured: 'Jaringan aman'
             },
             'it-IT': {
                 title: 'Configurazione di rete',
@@ -1156,7 +1293,12 @@
                 config_success: 'Configurazione riuscita!',
                 save_failed: 'Salvataggio non riuscito. Riprova.',
                 connection_failed: 'Connessione Wi-Fi non riuscita. Controlla il nome e la password.',
-                invalid_ssid: 'Il nome Wi-Fi non può superare 32 byte.'
+                invalid_ssid: 'Il nome Wi-Fi non può superare 32 byte.',
+                show_password: 'Mostra password',
+                set_default_wifi: 'Imposta come predefinita',
+                delete_wifi: 'Elimina',
+                wifi_open: 'Rete aperta',
+                wifi_secured: 'Rete protetta'
             },
             'ja-JP': {
                 title: 'ネットワーク設定',
@@ -1180,7 +1322,12 @@
                 config_success: '設定が完了しました！',
                 save_failed: '保存できませんでした。もう一度お試しください。',
                 connection_failed: 'Wi-Fi に接続できませんでした。名前とパスワードを確認してください。',
-                invalid_ssid: 'Wi-Fi 名は 32 バイト以内にしてください。'
+                invalid_ssid: 'Wi-Fi 名は 32 バイト以内にしてください。',
+                show_password: 'パスワードを表示',
+                set_default_wifi: 'デフォルトに設定',
+                delete_wifi: '削除',
+                wifi_open: 'オープンネットワーク',
+                wifi_secured: '保護されたネットワーク'
             },
             'ko-KR': {
                 title: '네트워크 구성',
@@ -1204,7 +1351,12 @@
                 config_success: '설정이 완료되었습니다!',
                 save_failed: '저장하지 못했습니다. 다시 시도하세요.',
                 connection_failed: 'Wi-Fi에 연결하지 못했습니다. 이름과 비밀번호를 확인하세요.',
-                invalid_ssid: 'Wi-Fi 이름은 최대 32바이트여야 합니다.'
+                invalid_ssid: 'Wi-Fi 이름은 최대 32바이트여야 합니다.',
+                show_password: '비밀번호 표시',
+                set_default_wifi: '기본값으로 설정',
+                delete_wifi: '삭제',
+                wifi_open: '개방형 네트워크',
+                wifi_secured: '보안 네트워크'
             },
             'ms-MY': {
                 title: 'Konfigurasi Rangkaian',
@@ -1228,7 +1380,12 @@
                 config_success: 'Konfigurasi berjaya!',
                 save_failed: 'Gagal menyimpan. Cuba lagi.',
                 connection_failed: 'Gagal menyambung ke Wi-Fi. Semak nama dan kata laluan.',
-                invalid_ssid: 'Nama Wi-Fi mestilah tidak melebihi 32 bait.'
+                invalid_ssid: 'Nama Wi-Fi mestilah tidak melebihi 32 bait.',
+                show_password: 'Tunjukkan kata laluan',
+                set_default_wifi: 'Tetapkan sebagai lalai',
+                delete_wifi: 'Padam',
+                wifi_open: 'Rangkaian terbuka',
+                wifi_secured: 'Rangkaian selamat'
             },
             'nb-NO': {
                 title: 'Nettverkskonfigurasjon',
@@ -1252,7 +1409,12 @@
                 config_success: 'Konfigurasjonen var vellykket!',
                 save_failed: 'Kunne ikke lagre. Prøv igjen.',
                 connection_failed: 'Kunne ikke koble til Wi-Fi. Kontroller navn og passord.',
-                invalid_ssid: 'Wi-Fi-navnet kan være på maksimalt 32 byte.'
+                invalid_ssid: 'Wi-Fi-navnet kan være på maksimalt 32 byte.',
+                show_password: 'Vis passord',
+                set_default_wifi: 'Angi som standard',
+                delete_wifi: 'Slett',
+                wifi_open: 'Åpent nettverk',
+                wifi_secured: 'Sikret nettverk'
             },
             'nl-NL': {
                 title: 'Netwerkconfiguratie',
@@ -1276,7 +1438,12 @@
                 config_success: 'Configuratie gelukt!',
                 save_failed: 'Opslaan mislukt. Probeer het opnieuw.',
                 connection_failed: 'Verbinden met Wi-Fi mislukt. Controleer de naam en het wachtwoord.',
-                invalid_ssid: 'De Wi-Fi-naam mag maximaal 32 bytes lang zijn.'
+                invalid_ssid: 'De Wi-Fi-naam mag maximaal 32 bytes lang zijn.',
+                show_password: 'Wachtwoord tonen',
+                set_default_wifi: 'Als standaard instellen',
+                delete_wifi: 'Verwijderen',
+                wifi_open: 'Open netwerk',
+                wifi_secured: 'Beveiligd netwerk'
             },
             'pl-PL': {
                 title: 'Konfiguracja sieci',
@@ -1300,7 +1467,12 @@
                 config_success: 'Konfiguracja zakończona sukcesem!',
                 save_failed: 'Nie udało się zapisać. Spróbuj ponownie.',
                 connection_failed: 'Nie udało się połączyć z Wi-Fi. Sprawdź nazwę i hasło.',
-                invalid_ssid: 'Nazwa Wi-Fi może mieć najwyżej 32 bajty.'
+                invalid_ssid: 'Nazwa Wi-Fi może mieć najwyżej 32 bajty.',
+                show_password: 'Pokaż hasło',
+                set_default_wifi: 'Ustaw jako domyślną',
+                delete_wifi: 'Usuń',
+                wifi_open: 'Sieć otwarta',
+                wifi_secured: 'Sieć zabezpieczona'
             },
             'pt-PT': {
                 title: 'Configuração de rede',
@@ -1324,7 +1496,12 @@
                 config_success: 'Configuração bem-sucedida!',
                 save_failed: 'Não foi possível guardar. Tente novamente.',
                 connection_failed: 'Não foi possível ligar ao Wi-Fi. Verifique o nome e a palavra-passe.',
-                invalid_ssid: 'O nome da rede Wi-Fi pode ter, no máximo, 32 bytes.'
+                invalid_ssid: 'O nome da rede Wi-Fi pode ter, no máximo, 32 bytes.',
+                show_password: 'Mostrar palavra-passe',
+                set_default_wifi: 'Definir como predefinida',
+                delete_wifi: 'Eliminar',
+                wifi_open: 'Rede aberta',
+                wifi_secured: 'Rede protegida'
             },
             'ro-RO': {
                 title: 'Configurare rețea',
@@ -1348,7 +1525,12 @@
                 config_success: 'Configurare reușită!',
                 save_failed: 'Salvarea a eșuat. Încercați din nou.',
                 connection_failed: 'Conectarea la Wi-Fi a eșuat. Verificați numele și parola.',
-                invalid_ssid: 'Numele Wi-Fi poate avea cel mult 32 de octeți.'
+                invalid_ssid: 'Numele Wi-Fi poate avea cel mult 32 de octeți.',
+                show_password: 'Afișează parola',
+                set_default_wifi: 'Setează ca implicită',
+                delete_wifi: 'Șterge',
+                wifi_open: 'Rețea deschisă',
+                wifi_secured: 'Rețea securizată'
             },
             'ru-RU': {
                 title: 'Настройка сети',
@@ -1372,7 +1554,12 @@
                 config_success: 'Настройка успешно завершена!',
                 save_failed: 'Не удалось сохранить. Повторите попытку.',
                 connection_failed: 'Не удалось подключиться к Wi-Fi. Проверьте имя и пароль.',
-                invalid_ssid: 'Имя Wi-Fi должно занимать не более 32 байт.'
+                invalid_ssid: 'Имя Wi-Fi должно занимать не более 32 байт.',
+                show_password: 'Показать пароль',
+                set_default_wifi: 'Сделать основной',
+                delete_wifi: 'Удалить',
+                wifi_open: 'Открытая сеть',
+                wifi_secured: 'Защищённая сеть'
             },
             'sk-SK': {
                 title: 'Konfigurácia siete',
@@ -1396,7 +1583,12 @@
                 config_success: 'Konfigurácia bola úspešná!',
                 save_failed: 'Uloženie zlyhalo. Skúste to znova.',
                 connection_failed: 'Pripojenie k Wi-Fi zlyhalo. Skontrolujte názov a heslo.',
-                invalid_ssid: 'Názov Wi-Fi môže mať najviac 32 bajtov.'
+                invalid_ssid: 'Názov Wi-Fi môže mať najviac 32 bajtov.',
+                show_password: 'Zobraziť heslo',
+                set_default_wifi: 'Nastaviť ako predvolenú',
+                delete_wifi: 'Odstrániť',
+                wifi_open: 'Otvorená sieť',
+                wifi_secured: 'Zabezpečená sieť'
             },
             'sl-SI': {
                 title: 'Konfiguracija omrežja',
@@ -1420,7 +1612,12 @@
                 config_success: 'Konfiguracija uspešna!',
                 save_failed: 'Shranjevanje ni uspelo. Poskusite znova.',
                 connection_failed: 'Povezava z Wi-Fi ni uspela. Preverite ime in geslo.',
-                invalid_ssid: 'Ime Wi-Fi ima lahko največ 32 bajtov.'
+                invalid_ssid: 'Ime Wi-Fi ima lahko največ 32 bajtov.',
+                show_password: 'Pokaži geslo',
+                set_default_wifi: 'Nastavi kot privzeto',
+                delete_wifi: 'Izbriši',
+                wifi_open: 'Odprto omrežje',
+                wifi_secured: 'Zaščiteno omrežje'
             },
             'sr-RS': {
                 title: 'Конфигурација мреже',
@@ -1444,7 +1641,12 @@
                 config_success: 'Конфигурација је успешна!',
                 save_failed: 'Чување није успело. Покушајте поново.',
                 connection_failed: 'Повезивање на Wi-Fi није успело. Проверите назив и лозинку.',
-                invalid_ssid: 'Назив Wi-Fi мреже може имати највише 32 бајта.'
+                invalid_ssid: 'Назив Wi-Fi мреже може имати највише 32 бајта.',
+                show_password: 'Прикажи лозинку',
+                set_default_wifi: 'Постави као подразумевану',
+                delete_wifi: 'Обриши',
+                wifi_open: 'Отворена мрежа',
+                wifi_secured: 'Заштићена мрежа'
             },
             'sv-SE': {
                 title: 'Nätverkskonfiguration',
@@ -1468,7 +1670,12 @@
                 config_success: 'Konfigurationen lyckades!',
                 save_failed: 'Det gick inte att spara. Försök igen.',
                 connection_failed: 'Det gick inte att ansluta till Wi-Fi. Kontrollera namn och lösenord.',
-                invalid_ssid: 'Wi-Fi-namnet får vara högst 32 byte.'
+                invalid_ssid: 'Wi-Fi-namnet får vara högst 32 byte.',
+                show_password: 'Visa lösenord',
+                set_default_wifi: 'Ange som standard',
+                delete_wifi: 'Ta bort',
+                wifi_open: 'Öppet nätverk',
+                wifi_secured: 'Skyddat nätverk'
             },
             'th-TH': {
                 title: 'การกำหนดค่าเครือข่าย',
@@ -1492,7 +1699,12 @@
                 config_success: 'กำหนดค่าสำเร็จ!',
                 save_failed: 'บันทึกไม่สำเร็จ โปรดลองอีกครั้ง',
                 connection_failed: 'เชื่อมต่อ Wi-Fi ไม่สำเร็จ ตรวจสอบชื่อและรหัสผ่าน',
-                invalid_ssid: 'ชื่อ Wi-Fi ต้องไม่เกิน 32 ไบต์'
+                invalid_ssid: 'ชื่อ Wi-Fi ต้องไม่เกิน 32 ไบต์',
+                show_password: 'แสดงรหัสผ่าน',
+                set_default_wifi: 'ตั้งเป็นค่าเริ่มต้น',
+                delete_wifi: 'ลบ',
+                wifi_open: 'เครือข่ายแบบเปิด',
+                wifi_secured: 'เครือข่ายที่มีการป้องกัน'
             },
             'tr-TR': {
                 title: 'Ağ Yapılandırması',
@@ -1516,7 +1728,12 @@
                 config_success: 'Yapılandırma başarılı!',
                 save_failed: 'Kaydedilemedi. Tekrar deneyin.',
                 connection_failed: 'Wi-Fi\'ye bağlanılamadı. Adı ve parolayı kontrol edin.',
-                invalid_ssid: 'Wi-Fi adı en fazla 32 bayt olmalıdır.'
+                invalid_ssid: 'Wi-Fi adı en fazla 32 bayt olmalıdır.',
+                show_password: 'Şifreyi göster',
+                set_default_wifi: 'Varsayılan yap',
+                delete_wifi: 'Sil',
+                wifi_open: 'Açık ağ',
+                wifi_secured: 'Güvenli ağ'
             },
             'uk-UA': {
                 title: 'Налаштування мережі',
@@ -1540,7 +1757,12 @@
                 config_success: 'Налаштування успішно завершено!',
                 save_failed: 'Не вдалося зберегти. Спробуйте ще раз.',
                 connection_failed: 'Не вдалося підключитися до Wi-Fi. Перевірте назву та пароль.',
-                invalid_ssid: 'Назва Wi-Fi має займати не більше 32 байтів.'
+                invalid_ssid: 'Назва Wi-Fi має займати не більше 32 байтів.',
+                show_password: 'Показати пароль',
+                set_default_wifi: 'Зробити основною',
+                delete_wifi: 'Видалити',
+                wifi_open: 'Відкрита мережа',
+                wifi_secured: 'Захищена мережа'
             },
             'vi-VN': {
                 title: 'Cấu hình mạng',
@@ -1564,7 +1786,12 @@
                 config_success: 'Cấu hình thành công!',
                 save_failed: 'Không lưu được. Hãy thử lại.',
                 connection_failed: 'Không kết nối được Wi-Fi. Kiểm tra tên và mật khẩu.',
-                invalid_ssid: 'Tên Wi-Fi không được vượt quá 32 byte.'
+                invalid_ssid: 'Tên Wi-Fi không được vượt quá 32 byte.',
+                show_password: 'Hiện mật khẩu',
+                set_default_wifi: 'Đặt làm mặc định',
+                delete_wifi: 'Xóa',
+                wifi_open: 'Mạng mở',
+                wifi_secured: 'Mạng có mật khẩu'
             },
             'zh-CN': {
                 title: '网络配置',
@@ -1588,7 +1815,12 @@
                 config_success: '配置成功！',
                 save_failed: '保存失败，请重试。',
                 connection_failed: '连接 Wi-Fi 失败，请检查名称和密码。',
-                invalid_ssid: 'Wi-Fi 名称最多为 32 字节。'
+                invalid_ssid: 'Wi-Fi 名称最多为 32 字节。',
+                show_password: '显示密码',
+                set_default_wifi: '设为默认',
+                delete_wifi: '删除',
+                wifi_open: '开放网络',
+                wifi_secured: '加密网络'
             },
             'zh-TW': {
                 title: '網路設定',
@@ -1612,87 +1844,13 @@
                 config_success: '設定成功！',
                 save_failed: '儲存失敗，請重試。',
                 connection_failed: '連線 Wi-Fi 失敗，請檢查名稱和密碼。',
-                invalid_ssid: 'Wi-Fi 名稱最多為 32 位元組。'
+                invalid_ssid: 'Wi-Fi 名稱最多為 32 位元組。',
+                show_password: '顯示密碼',
+                set_default_wifi: '設為預設',
+                delete_wifi: '刪除',
+                wifi_open: '開放網路',
+                wifi_secured: '加密網路'
             }
-        };
-
-        // ========== Language Mapping ==========
-        // Maps browser language codes to supported language codes
-        const languageMap = {
-            // Arabic
-            'ar': 'ar-SA', 'ar-SA': 'ar-SA', 'ar-EG': 'ar-SA', 'ar-AE': 'ar-SA',
-            // Bulgarian
-            'bg': 'bg-BG', 'bg-BG': 'bg-BG',
-            // Catalan
-            'ca': 'ca-ES', 'ca-ES': 'ca-ES',
-            // Czech
-            'cs': 'cs-CZ', 'cs-CZ': 'cs-CZ',
-            // Danish
-            'da': 'da-DK', 'da-DK': 'da-DK',
-            // German
-            'de': 'de-DE', 'de-DE': 'de-DE', 'de-AT': 'de-DE', 'de-CH': 'de-DE',
-            // Greek
-            'el': 'el-GR', 'el-GR': 'el-GR',
-            // English
-            'en': 'en-US', 'en-US': 'en-US', 'en-GB': 'en-US', 'en-CA': 'en-US', 'en-AU': 'en-US',
-            // Spanish
-            'es': 'es-ES', 'es-ES': 'es-ES', 'es-MX': 'es-ES', 'es-AR': 'es-ES',
-            // Persian
-            'fa': 'fa-IR', 'fa-IR': 'fa-IR',
-            // Finnish
-            'fi': 'fi-FI', 'fi-FI': 'fi-FI',
-            // Filipino
-            'fil': 'fil-PH', 'fil-PH': 'fil-PH', 'tl': 'fil-PH',
-            // French
-            'fr': 'fr-FR', 'fr-FR': 'fr-FR', 'fr-CA': 'fr-FR', 'fr-BE': 'fr-FR',
-            // Hebrew
-            'he': 'he-IL', 'he-IL': 'he-IL', 'iw': 'he-IL',
-            // Hindi
-            'hi': 'hi-IN', 'hi-IN': 'hi-IN',
-            // Croatian
-            'hr': 'hr-HR', 'hr-HR': 'hr-HR',
-            // Hungarian
-            'hu': 'hu-HU', 'hu-HU': 'hu-HU',
-            // Indonesian
-            'id': 'id-ID', 'id-ID': 'id-ID',
-            // Italian
-            'it': 'it-IT', 'it-IT': 'it-IT', 'it-CH': 'it-IT',
-            // Japanese
-            'ja': 'ja-JP', 'ja-JP': 'ja-JP',
-            // Korean
-            'ko': 'ko-KR', 'ko-KR': 'ko-KR',
-            // Malay
-            'ms': 'ms-MY', 'ms-MY': 'ms-MY',
-            // Norwegian
-            'nb': 'nb-NO', 'nb-NO': 'nb-NO', 'no': 'nb-NO', 'nn': 'nb-NO',
-            // Dutch
-            'nl': 'nl-NL', 'nl-NL': 'nl-NL', 'nl-BE': 'nl-NL',
-            // Polish
-            'pl': 'pl-PL', 'pl-PL': 'pl-PL',
-            // Portuguese
-            'pt': 'pt-PT', 'pt-PT': 'pt-PT', 'pt-BR': 'pt-PT',
-            // Romanian
-            'ro': 'ro-RO', 'ro-RO': 'ro-RO',
-            // Russian
-            'ru': 'ru-RU', 'ru-RU': 'ru-RU',
-            // Slovak
-            'sk': 'sk-SK', 'sk-SK': 'sk-SK',
-            // Slovenian
-            'sl': 'sl-SI', 'sl-SI': 'sl-SI',
-            // Serbian
-            'sr': 'sr-RS', 'sr-RS': 'sr-RS',
-            // Swedish
-            'sv': 'sv-SE', 'sv-SE': 'sv-SE',
-            // Thai
-            'th': 'th-TH', 'th-TH': 'th-TH',
-            // Turkish
-            'tr': 'tr-TR', 'tr-TR': 'tr-TR',
-            // Ukrainian
-            'uk': 'uk-UA', 'uk-UA': 'uk-UA',
-            // Vietnamese
-            'vi': 'vi-VN', 'vi-VN': 'vi-VN',
-            // Chinese
-            'zh': 'zh-CN', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW'
         };
 
         // ========== Helper Functions ==========
@@ -1723,23 +1881,6 @@
             return error;
         }
         
-        /**
-         * Get supported language code from browser language
-         */
-        function getSupportedLanguage(lang) {
-            // First try exact match
-            if (languageMap[lang]) {
-                return languageMap[lang];
-            }
-            // Then try to match only the main language code
-            const mainLang = lang.split('-')[0];
-            if (languageMap[mainLang]) {
-                return languageMap[mainLang];
-            }
-            // If no match, return English
-            return 'en-US';
-        }
-
         /**
          * Change the page language
          */
@@ -1805,24 +1946,51 @@
             
             data.forEach((ssid, index) => {
                 const li = document.createElement('li');
-                let html = `<span>${ssid}</span>`;
-                
-                // Only add priority and delete buttons after the first item
+                const name = document.createElement('span');
+                name.setAttribute('dir', 'auto');
+                name.textContent = ssid;
+                li.appendChild(name);
+
+                // The first network is already the default: it only gets delete
+                const actions = document.createElement('span');
                 if (index > 0) {
-                    html += ` <span>
-                        <button type="button" onclick="setDefaultItem(this, ${index})">⬆️</button>
-                        <button type="button" onclick="deleteItem(this, ${index})">❌</button>
-                    </span>`;
-                } else {
-                    html += ` <span><button type="button" onclick="deleteItem(this, ${index})">❌</button></span>`;
+                    actions.appendChild(iconButton(ICON_TOP, 'set_default_wifi', button => setDefaultItem(button, index)));
                 }
-                
-                li.innerHTML = html;
+                actions.appendChild(iconButton(ICON_DELETE, 'delete_wifi', button => deleteItem(button, index), 'danger'));
+                li.appendChild(actions);
                 savedList.appendChild(li);
             });
             
             // Show/hide container based on whether there are saved networks
             savedListContainer.style.display = data.length > 0 ? 'block' : 'none';
+        }
+
+        const ICON_TOP = '<path d="M12 19V7"/><path d="m6 13 6-6 6 6"/><path d="M5 4h14"/>';
+        const ICON_DELETE = '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>';
+        const ICON_LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+
+        function svgIcon(paths) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+        }
+
+        function iconButton(paths, labelKey, onClick, extraClass) {
+            const lang = document.getElementById('language').value;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'icon-button' + (extraClass ? ' ' + extraClass : '');
+            button.setAttribute('data-lang-aria-label', labelKey);
+            button.setAttribute('aria-label', translations[lang][labelKey] || translations['en-US'][labelKey]);
+            button.innerHTML = svgIcon(paths);
+            button.addEventListener('click', () => onClick(button));
+            return button;
+        }
+
+        function togglePassword() {
+            const field = document.getElementById('password');
+            const toggle = document.getElementById('password_toggle');
+            const show = field.type === 'password';
+            field.type = show ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', String(show));
         }
 
         /**
@@ -1916,15 +2084,31 @@
                         }
                         details.appendChild(signal);
                         const security = document.createElement('span');
-                        security.textContent = ap.authmode === 0 ? '🌐' : '🔒';
+                        security.className = 'ap-lock';
+                        const securityKey = ap.authmode === 0 ? 'wifi_open' : 'wifi_secured';
+                        security.setAttribute('role', 'img');
+                        security.setAttribute('data-lang-aria-label', securityKey);
+                        security.setAttribute('aria-label', translations[lang][securityKey] || translations['en-US'][securityKey]);
+                        if (ap.authmode !== 0) security.innerHTML = svgIcon(ICON_LOCK);
                         details.appendChild(security);
                         link.appendChild(details);
-                        
+                        if (ap.ssid === ssid.value) link.setAttribute('aria-current', 'true');
+
                         link.addEventListener('click', event => {
                             event.preventDefault();
                             ssid.value = ap.ssid;
                             ssid.setAttribute('readonly', '');
                             ssid.blur();
+                            apList.querySelectorAll('a').forEach(item => item.removeAttribute('aria-current'));
+                            link.setAttribute('aria-current', 'true');
+                            // A secured network needs its password next; an open one is ready to connect
+                            const password = document.getElementById('password');
+                            if (ap.authmode === 0) {
+                                password.value = '';
+                                button.focus();
+                            } else {
+                                password.focus();
+                            }
                         });
                         
                         apList.appendChild(link);
@@ -2024,13 +2208,10 @@
             const urlParams = new URLSearchParams(window.location.search);
             const langParam = urlParams.get('lang');
             
-            // Get browser language
-            const browserLang = navigator.language || navigator.userLanguage;
-            
-            // Priority: URL parameter > local storage > browser language setting
-            const savedLang = langParam || 
-                             localStorage.getItem('preferred_language') || 
-                             getSupportedLanguage(browserLang);
+            // Priority: URL parameter > the user's own pick > Vietnamese
+            const savedLang = langParam ||
+                             localStorage.getItem('preferred_language') ||
+                             'vi-VN';
             
             document.getElementById('language').value = savedLang;
             changeLanguage();

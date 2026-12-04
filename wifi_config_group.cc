@@ -117,7 +117,7 @@ constexpr Translation kWifiTranslations[] = {
     {"uk-UA", "title", "Налаштування Wi-Fi"},
     {"uk-UA", "max_tx_power.label", "Макс. потужність передавання"},
     {"uk-UA", "remember_bssid.label", "Запам'ятати BSSID"},
-    {"vi-VN", "title", "Cấu hình Wi-Fi"},
+    {"vi-VN", "title", "Wi-Fi"},
     {"vi-VN", "max_tx_power.label", "Công suất phát tối đa"},
     {"vi-VN", "remember_bssid.label", "Ghi nhớ BSSID"},
     {"zh-CN", "title", "Wi-Fi 配置"},
