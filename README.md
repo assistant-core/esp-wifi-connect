@@ -1,3 +1,10 @@
+> [!NOTE]
+> **Assistant Core fork** of [78/esp-wifi-connect](https://github.com/78/esp-wifi-connect), used by the [Assistant Core](https://assistantcore.com) ESP32 firmware ([assistant-core/xiaozhi-esp32](https://github.com/assistant-core/xiaozhi-esp32)).
+>
+> - The config portal pages use Assistant Core's colours and logo, open in Vietnamese, and add a show-password button, labelled icon buttons for saved networks and larger touch targets. Markup, scripts and the C++ API stay upstream's, so the Advanced groups an application registers keep working.
+> - `assistantcore` is upstream plus our `local:` commits, rebased onto each upstream release. Earlier states are kept as `archive/*` tags.
+> - Report problems in the component itself upstream.
+
 # ESP32 Wi-Fi Connect
 
 This component helps with Wi-Fi connection for the device.
