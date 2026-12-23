@@ -81,6 +81,9 @@ void WifiStation::Stop() {
     esp_wifi_stop();
 
     if (station_netif_ != nullptr) {
+        // Stop DHCP before the netif is freed. If it is still waiting for an address,
+        // its lwIP timer keeps a pointer to the netif and crashes when it next fires.
+        esp_netif_dhcpc_stop(station_netif_);
         esp_netif_destroy_default_wifi(station_netif_);
         station_netif_ = nullptr;
     }
