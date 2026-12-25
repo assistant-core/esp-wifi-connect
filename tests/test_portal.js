@@ -69,7 +69,7 @@ const secondGroup = {
 const context = vm.createContext({
     console, URL, URLSearchParams, Event, setTimeout() {},
     localStorage: {setItem() {}},
-    window: {location: {href: 'http://192.168.4.1/'}, addEventListener() {}},
+    window: {location: {href: 'http://4.3.2.1/'}, addEventListener() {}},
     document: {
         documentElement: {},
         getElementById: element,

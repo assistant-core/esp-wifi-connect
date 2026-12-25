@@ -14,6 +14,7 @@
 #include <esp_wifi_types_generic.h>
 
 #include "dns_server.h"
+#include "setup_timing.h"
 #include "wifi_config_group.h"
 #include "sdkconfig.h"
 
@@ -37,7 +38,11 @@ public:
     void SetLanguage(const std::string &&language);
     void SetLanguage(const std::string &language);
     void SetAdvancedGroups(const std::vector<wifi_config::Group>& groups);
-    void Start();
+    // The hotspot is open unless this is called, once, before the first Start().
+    void EnablePassword();
+    // on_request: the user asked for setup. It then stays longer before the
+    // device goes back to a saved network.
+    void Start(bool on_request);
     void Stop();
 #if !CONFIG_IDF_TARGET_ESP32P4
     void StartSmartConfig();
@@ -46,7 +51,12 @@ public:
     void Save(const std::string &ssid, const std::string &password);
     std::vector<wifi_ap_record_t> GetAccessPoints();
     std::string GetSsid();
+    std::string GetPassword() const { return password_; }  // empty: open
     std::string GetWebServerUrl();
+    // How many phones are on the hotspot.
+    int GetClientCount() const;
+    // The device is back on a network.
+    void OnStationConnected();
 
     /**
      * Set callback for when exit is requested from config mode
@@ -60,6 +70,7 @@ private:
     httpd_handle_t server_ = NULL;
     EventGroupHandle_t event_group_;
     std::string ssid_prefix_;
+    std::string password_;
     std::string language_;
     esp_event_handler_instance_t instance_any_id_;
     esp_event_handler_instance_t instance_got_ip_;
@@ -67,12 +78,14 @@ private:
     bool is_connecting_ = false;
     esp_netif_t* ap_netif_ = nullptr;
     std::vector<wifi_ap_record_t> ap_records_;
+    SetupTiming timing_;  // under mutex_
     uint8_t last_connected_channel_ = 0;
 
     int8_t max_tx_power_ = 0;
     bool remember_bssid_ = false;
     std::vector<wifi_config::Group> advanced_groups_;
 
+    static esp_err_t RedirectToSetup(httpd_req_t* req, httpd_err_code_t error);
     void BuildAdvancedGroups();
     esp_err_t GetAdvancedConfig(httpd_req_t* req);
     esp_err_t SaveAdvancedConfig(httpd_req_t* req);
@@ -82,6 +95,9 @@ private:
 
     void StartAccessPoint();
     void StartWebServer();
+    void RefreshScan();
+    bool ShouldReconnect();
+    void ReconnectIfBack();
 
     // Event handlers
     static void WifiEventHandler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data);

@@ -39,7 +39,7 @@ void WifiManager::NotifyEvent(WifiEvent event, const std::string& data) {
     // Copy callback under lock, invoke without lock to avoid deadlock
     std::function<void(WifiEvent, const std::string&)> callback;
     {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(callback_mutex_);
         callback = event_callback_;
     }
     if (callback) {
@@ -95,6 +95,9 @@ bool WifiManager::Initialize(const WifiManagerConfig& config) {
 
     station_ = std::make_unique<WifiStation>();
     config_ap_ = std::make_unique<WifiConfigurationAp>();
+    if (config_.ap_password_enabled) {
+        config_ap_->EnablePassword();
+    }
 
     initialized_ = true;
     ESP_LOGI(TAG, "Initialized");
@@ -147,6 +150,7 @@ void WifiManager::StartStation() {
         NotifyEvent(WifiEvent::Connecting, ssid);
     });
     station_->OnConnected([this](const std::string& ssid) {
+        config_ap_->OnStationConnected();
         NotifyEvent(WifiEvent::Connected, ssid);
     });
     station_->OnDisconnected([this](int reason) {
@@ -221,7 +225,7 @@ std::string WifiManager::GetMacAddress() const {
 
 // ==================== Config AP Mode ====================
 
-void WifiManager::StartConfigAp() {
+void WifiManager::StartConfigAp(bool on_request) {
     std::unique_lock<std::mutex> lock(mutex_);
 
     if (!initialized_) {
@@ -248,16 +252,15 @@ void WifiManager::StartConfigAp() {
     config_ap_->SetSsidPrefix(config_.ssid_prefix);
     config_ap_->SetLanguage(config_.language);
 
-
     // Web handler calls this when user submits config
     config_ap_->SetAdvancedGroups(config_.advanced_groups);
 
     config_ap_->OnExitRequested([this]() {
-        ESP_LOGI(TAG, "Config exit requested from web");
+        ESP_LOGI(TAG, "Leaving config mode");
         StopConfigAp();
     });
 
-    config_ap_->Start();
+    config_ap_->Start(on_request);
     config_mode_active_ = true;
 
     lock.unlock();
@@ -292,10 +295,22 @@ std::string WifiManager::GetApSsid() const {
     return config_ap_->GetSsid();
 }
 
+std::string WifiManager::GetApPassword() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!config_mode_active_ || !config_ap_) return "";
+    return config_ap_->GetPassword();
+}
+
 std::string WifiManager::GetApWebUrl() const {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!config_mode_active_ || !config_ap_) return "";
     return config_ap_->GetWebServerUrl();
+}
+
+int WifiManager::GetApClientCount() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!config_mode_active_ || !config_ap_) return 0;
+    return config_ap_->GetClientCount();
 }
 
 // ==================== Power ====================
@@ -311,6 +326,6 @@ void WifiManager::SetPowerSaveLevel(WifiPowerSaveLevel level) {
 // ==================== Event ====================
 
 void WifiManager::SetEventCallback(std::function<void(WifiEvent, const std::string&)> callback) {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(callback_mutex_);
     event_callback_ = std::move(callback);
 }

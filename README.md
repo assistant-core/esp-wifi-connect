@@ -1,13 +1,13 @@
 > [!NOTE]
-> The Wi-Fi setup page of the [Assistant Core firmware](https://github.com/assistant-core/xiaozhi-esp32), based on [78/esp-wifi-connect](https://github.com/78/esp-wifi-connect). It has Assistant Core's look, opens in Vietnamese and is easier to use on a phone. The C++ API is unchanged.
+> The Wi-Fi setup page of the [Assistant Core firmware](https://github.com/assistant-core/xiaozhi-esp32), based on [78/esp-wifi-connect](https://github.com/78/esp-wifi-connect). It has Assistant Core's look, opens in Vietnamese and is easier to use on a phone. The C++ API is upstream's, with a password for the access point and `StartConfigAp(on_request)` added.
 
 # ESP32 Wi-Fi Connect
 
 This component helps with Wi-Fi connection for the device.
 
-It first tries to connect to a Wi-Fi network using the credentials stored in the flash. If this fails, it starts an access point and a web server to allow the user to connect to a Wi-Fi network.
+It first tries to connect to a Wi-Fi network using the credentials stored in the flash. If this fails, it starts an access point and a web server to allow the user to connect to a Wi-Fi network. The access point closes by itself when a saved network is in range again and nobody uses the page.
 
-The URL to access the web server is `http://192.168.4.1`.
+The URL to access the web server is `http://4.3.2.1`. It is not a private address on purpose: Samsung phones do not open the setup page of a network that leads to one.
 
 ### Screenshot: Wi-Fi Configuration v3.2
 

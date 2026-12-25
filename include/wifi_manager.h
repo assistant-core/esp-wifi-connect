@@ -47,6 +47,9 @@ enum class WifiEvent {
 struct WifiManagerConfig {
     std::string ssid_prefix = "ESP32";    // AP mode SSID prefix
     std::string language = "zh-CN";       // Web UI language
+    // Protect the config AP with a password, one per device. Only for a board
+    // that shows GetApPassword(): without it nobody can set up the device.
+    bool ap_password_enabled = false;
     
     // Station mode scan interval with exponential backoff
     int station_scan_min_interval_seconds = 10;   // Initial scan interval (fast retry)
@@ -88,12 +91,17 @@ public:
 
     // ==================== Config AP Mode ====================
     
-    void StartConfigAp();  // Non-blocking, auto-stops station if active
+    // Non-blocking, auto-stops station if active. The AP stops by itself, as on
+    // exit, when a saved network is in range and nobody uses the page: after a
+    // minute, or after ten if the user asked for it (on_request).
+    void StartConfigAp(bool on_request = false);
     void StopConfigAp();   // Non-blocking
     
     bool IsConfigMode() const;
     std::string GetApSsid() const;
+    std::string GetApPassword() const;  // empty: open
     std::string GetApWebUrl() const;
+    int GetApClientCount() const;  // phones on the config AP
 
     // ==================== Power ====================
     
@@ -123,6 +131,9 @@ private:
     bool station_active_ = false;
     bool config_mode_active_ = false;
 
+    // Not mutex_: an event is reported from the event loop, which Stop() of the
+    // station or the config AP waits for while it holds mutex_.
+    std::mutex callback_mutex_;
     std::function<void(WifiEvent, const std::string&)> event_callback_;
     mutable std::string mac_address_;
 };

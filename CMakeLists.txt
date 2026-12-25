@@ -14,10 +14,6 @@ if(IDF_VERSION_MAJOR GREATER_EQUAL 6)
             "wifi_config_group.cc"
         INCLUDE_DIRS
             "include"
-        EMBED_TXTFILES
-            "assets/wifi_configuration.html"
-            "assets/wifi_configuration_done.html"
-            "assets/wifi_config_group.js"
         REQUIRES "esp_timer" "esp_http_server" "esp_wifi" "nvs_flash"
         PRIV_REQUIRES lwip
     )
@@ -35,13 +31,22 @@ else()
             "wifi_config_group.cc"
         INCLUDE_DIRS
             "include"
-        EMBED_TXTFILES
-            "assets/wifi_configuration.html"
-            "assets/wifi_configuration_done.html"
-            "assets/wifi_config_group.js"
         REQUIRES "esp_timer" "esp_http_server" "esp_wifi" "nvs_flash" "json"
         PRIV_REQUIRES lwip
     )
 endif()
 
 target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_20)
+
+# The pages go into the firmware compressed, a quarter of their size.
+idf_build_get_property(python PYTHON)
+foreach(page wifi_configuration.html wifi_configuration_done.html wifi_config_group.js)
+    set(source "${CMAKE_CURRENT_SOURCE_DIR}/assets/${page}")
+    set(compressed "${CMAKE_CURRENT_BINARY_DIR}/${page}.gz")
+    set(compress "${CMAKE_CURRENT_SOURCE_DIR}/tools/compress.py")
+    add_custom_command(OUTPUT "${compressed}"
+        COMMAND ${python} "${compress}" "${source}" "${compressed}"
+        DEPENDS "${source}" "${compress}"
+        VERBATIM)
+    target_add_binary_data(${COMPONENT_LIB} "${compressed}" BINARY)
+endforeach()
